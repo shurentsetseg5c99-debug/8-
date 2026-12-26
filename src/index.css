@@ -1,0 +1,129 @@
+@import "tailwindcss";
+@import "katex/dist/katex.min.css";
+
+:root {
+  color-scheme: light;
+  --background: #f5f0e8;
+  --surface-low: #f2ede5;
+  --surface: #eee9e0;
+  --surface-high: #e8e3da;
+  --surface-paper: #ffffff;
+  --ink: #1a1a1a;
+  --ink-muted: #4a4a4a;
+  --outline: #1a1a1a;
+  --outline-soft: #d0cbc3;
+  --accent-yellow: #ffcc00;
+  --accent-blue: #0055ff;
+  --accent-red: #e63b2e;
+  --positive: #15803d;
+  --positive-bg: #dcfce7;
+  --warning: #b45309;
+  --warning-bg: #fef3c7;
+  --error: #cc0000;
+  --error-bg: #fee2e2;
+  --font-body: "Noto Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", "Noto Sans", monospace;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--background);
+    color: var(--ink);
+    font-family: var(--font-body);
+    overflow-x: clip;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--accent-blue);
+    outline-offset: 2px;
+  }
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.bauhaus-card {
+  border: 2.5px solid var(--outline);
+  border-radius: 3px;
+  box-shadow: 4px 4px 0 var(--outline);
+  background-color: var(--surface-paper);
+}
+
+.bauhaus-card-soft {
+  border: 2px solid var(--outline);
+  border-radius: 3px;
+  box-shadow: 3px 3px 0 var(--outline);
+  background-color: var(--surface-low);
+}
+
+.bauhaus-card-yellow {
+  border: 2.5px solid var(--outline);
+  border-radius: 3px;
+  box-shadow: 4px 4px 0 var(--outline);
+  background-color: var(--accent-yellow);
+  color: var(--ink);
+}
+
+.bauhaus-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  border: 2px solid var(--outline);
+  border-radius: 3px;
+  box-shadow: 2.5px 2.5px 0 var(--outline);
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 120ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 120ms cubic-bezier(0.16, 1, 0.3, 1),
+    color 120ms cubic-bezier(0.16, 1, 0.3, 1);
+  cursor: pointer;
+}
+
+.bauhaus-btn:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 3.5px 3.5px 0 var(--outline);
+}
+
+.bauhaus-btn:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+.bauhaus-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.katex-display {
+  margin: 0 !important;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+  }
+  .bauhaus-card,
+  .bauhaus-card-soft {
+    box-shadow: none !important;
+    border-width: 1px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,3796 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="bauhaus">
+  <title>8-р анги · Мэдээллийн технологи — 2-р улирлын түвшинчилсэн ажлын хуудас</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.js"></script>
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Bauhaus Page and Surfaces */
+      --background: #f5f0e8;
+      --surface-container-low: #f2ede5;
+      --surface-container: #eee9e0;
+      --surface-container-high: #e8e3da;
+      --surface-paper: #ffffff;
+
+      /* Ink */
+      --on-surface: #1a1a1a;
+      --on-surface-variant: #4a4a4a;
+
+      /* Lines */
+      --outline: #1a1a1a;
+      --outline-variant: #d0cbc3;
+
+      /* Accents */
+      --primary: #1a1a1a;
+      --on-primary: #ffffff;
+      --primary-container: #ffcc00;
+      --on-primary-container: #1a1a1a;
+      --secondary: #e63b2e;
+      --tertiary: #0055ff;
+      --on-tertiary: #ffffff;
+      --error: #cc0000;
+      --on-error: #ffffff;
+
+      /* Semantic */
+      --positive: #15803d;
+      --on-positive: #ffffff;
+      --positive-container: #dcfce7;
+      --warning: #b45309;
+      --focus: #0055ff;
+
+      /* Data series */
+      --data-1: #e63b2e;
+      --data-2: #0055ff;
+      --data-3: #1a1a1a;
+      --data-4: #9a7300;
+      --data-context: #b5afa5;
+
+      /* Canvas paint palette tokens */
+      --paint-ink: #1a1a1a;
+      --paint-blue: #0055ff;
+      --paint-red: #e63b2e;
+      --paint-yellow: #ffcc00;
+      --paint-green: #15803d;
+      --paint-brown: #8b4513;
+      --paint-sky: #bae6fd;
+      --paint-paper: #ffffff;
+
+      /* Fonts (Cyrillic-first per non-Latin guidance) */
+      --font-headline: 'Noto Sans', 'Inter', sans-serif;
+      --font-body: 'Noto Sans', 'Inter', sans-serif;
+      --font-label: 'Noto Sans', 'JetBrains Mono', monospace;
+      --font-mono: 'JetBrains Mono', 'Noto Sans', monospace;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      /* Bauhaus Effects */
+      --border-thick: 3px solid var(--outline);
+      --border-medium: 2px solid var(--outline);
+      --border-thin: 1px solid var(--outline-variant);
+      --offset-shadow: 5px 5px 0 var(--outline);
+      --offset-shadow-sm: 3px 3px 0 var(--outline);
+      --rule-heavy: 6px solid var(--outline);
+
+      /* Tool Type Scale */
+      --display-size: clamp(1.85rem, 1.3rem + 2vw, 2.75rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.65rem);
+      --subhead-size: clamp(1.05rem, 0.98rem + 0.3vw, 1.25rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing Scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+    }
+
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1260px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Bauhaus Header & Title */
+    .masthead {
+      border-bottom: var(--rule-heavy);
+      padding-bottom: var(--space-lg);
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .kicker-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--primary);
+      color: var(--on-primary);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      padding: var(--space-xs) var(--space-sm);
+      margin-bottom: var(--space-sm);
+      border: var(--border-medium);
+    }
+
+    .hero-title {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: var(--display-size);
+      line-height: 1.08;
+      margin: 0 0 var(--space-sm) 0;
+      color: var(--on-surface);
+    }
+
+    .hero-title mark {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      padding: 0 var(--space-xs);
+      box-decoration-break: clone;
+    }
+
+    .hero-sub {
+      margin: 0;
+      color: var(--on-surface-variant);
+      max-width: 65ch;
+      font-size: var(--subhead-size);
+    }
+
+    /* Classroom Timer & Status Block */
+    .block {
+      border: var(--border-thick);
+      border-radius: var(--rounded);
+      box-shadow: var(--offset-shadow);
+      background: var(--surface-container-low);
+      padding: var(--space-lg);
+    }
+
+    .block-paper {
+      border: var(--border-thick);
+      border-radius: var(--rounded);
+      box-shadow: var(--offset-shadow);
+      background: var(--surface-paper);
+      padding: var(--space-lg);
+    }
+
+    .block-yellow {
+      border: var(--border-thick);
+      border-radius: var(--rounded);
+      box-shadow: var(--offset-shadow);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      padding: var(--space-lg);
+    }
+
+    .block-blue {
+      border: var(--border-thick);
+      border-radius: var(--rounded);
+      box-shadow: var(--offset-shadow);
+      background: var(--tertiary);
+      color: var(--on-tertiary);
+      padding: var(--space-lg);
+    }
+
+    .timer-card {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .timer-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+
+    .timer-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--on-surface-variant);
+    }
+
+    .timer-phase-tag {
+      display: inline-block;
+      padding: var(--space-xs) var(--space-sm);
+      border: var(--border-medium);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-size: var(--label-size);
+      font-weight: 700;
+    }
+
+    .timer-readout {
+      font-family: var(--font-mono);
+      font-size: clamp(2rem, 1.5rem + 1.5vw, 2.75rem);
+      font-weight: 800;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+    }
+
+    .timer-bar-track {
+      width: 100%;
+      height: 12px;
+      background: var(--surface-paper);
+      border: var(--border-medium);
+      overflow: hidden;
+    }
+
+    .timer-bar-fill {
+      height: 100%;
+      background: var(--tertiary);
+      transition: width var(--dur-short) var(--ease-out);
+      width: 100%;
+    }
+
+    .timer-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border: var(--border-medium);
+      border-radius: var(--rounded);
+      box-shadow: var(--offset-shadow-sm);
+      background: var(--surface-paper);
+      color: var(--on-surface);
+      font-weight: 700;
+      font-size: var(--body-size);
+      cursor: pointer;
+      transition: transform var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--primary);
+      color: var(--on-primary);
+      transform: translate(-1px, -1px);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translate(3px, 3px);
+      box-shadow: none;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .btn-blue {
+      background: var(--tertiary);
+      color: var(--on-tertiary);
+    }
+
+    .btn-blue:hover:not(:disabled) {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-sm);
+      font-size: 0.875rem;
+    }
+
+    /* KPI Summary Row */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .kpi-tile {
+      border: var(--border-thick);
+      background: var(--surface-paper);
+      padding: var(--space-md);
+      box-shadow: var(--offset-shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .kpi-tile.is-highlight {
+      background: var(--primary-container);
+    }
+
+    .kpi-name {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--on-surface-variant);
+    }
+
+    .kpi-val {
+      font-family: var(--font-mono);
+      font-size: 1.75rem;
+      font-weight: 800;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-sub {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Lesson Navigator Grid */
+    .section-open {
+      border-top: var(--space-sm) solid var(--accent, var(--tertiary));
+      padding-top: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .section-head-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+    }
+
+    .section-kicker {
+      display: inline-block;
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      background: var(--primary);
+      color: var(--on-primary);
+      padding: var(--space-xs) var(--space-sm);
+      margin-bottom: var(--space-xs);
+    }
+
+    .section-title {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 800;
+      margin: 0;
+      line-height: 1.15;
+    }
+
+    .lesson-nav-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(165px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+
+    .lesson-tab {
+      text-align: left;
+      border: var(--border-medium);
+      background: var(--surface-paper);
+      color: var(--on-surface);
+      padding: var(--space-sm) var(--space-md);
+      box-shadow: var(--offset-shadow-sm);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      min-height: 88px;
+      transition: transform var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .lesson-tab:hover {
+      background: var(--surface-container-high);
+      transform: translate(-1px, -1px);
+    }
+
+    .lesson-tab.is-active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-width: 3px;
+    }
+
+    .lesson-tab-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-xs);
+      width: 100%;
+    }
+
+    .lesson-num {
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 0.875rem;
+      background: var(--primary);
+      color: var(--on-primary);
+      padding: 2px 6px;
+    }
+
+    .lesson-done-pill {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border: 1px solid var(--outline);
+      background: var(--positive-container);
+      color: var(--on-surface);
+    }
+
+    .lesson-tab-title {
+      font-weight: 700;
+      font-size: 0.875rem;
+      line-height: 1.25;
+    }
+
+    .lesson-tab-unit {
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Lesson Banner + 4 Tier Selector */
+    .lesson-banner {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .meta-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      margin-bottom: var(--space-sm);
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      border: var(--border-medium);
+      padding: var(--space-xs) var(--space-sm);
+      font-size: var(--label-size);
+      font-weight: 700;
+      background: var(--surface-paper);
+      color: var(--on-surface);
+    }
+
+    .tag-blue {
+      background: var(--tertiary);
+      color: var(--on-tertiary);
+    }
+
+    .tag-yellow {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .tier-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .tier-card {
+      text-align: left;
+      border: var(--border-thick);
+      background: var(--surface-paper);
+      color: var(--on-surface);
+      padding: var(--space-md);
+      box-shadow: var(--offset-shadow-sm);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      transition: transform var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .tier-card:hover {
+      background: var(--surface-container-high);
+      transform: translate(-2px, -2px);
+    }
+
+    .tier-card.is-active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .tier-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-xs);
+      width: 100%;
+    }
+
+    .tier-roman {
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 0.875rem;
+      padding: 2px 8px;
+      border: var(--border-medium);
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .tier-card.is-active .tier-roman {
+      background: var(--tertiary);
+      color: var(--on-tertiary);
+    }
+
+    .tier-name {
+      font-weight: 800;
+      font-size: 1rem;
+    }
+
+    .tier-desc {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      line-height: 1.4;
+    }
+
+    /* Theory Section (5 min) */
+    .theory-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .question-box {
+      border: var(--border-thick);
+      background: var(--surface-paper);
+      padding: var(--space-lg);
+      box-shadow: var(--offset-shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .option-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .option-btn {
+      text-align: left;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border: var(--border-medium);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      font-weight: 500;
+    }
+
+    .option-btn:hover {
+      background: var(--surface-container-high);
+    }
+
+    .option-btn.is-selected {
+      background: var(--primary-container);
+      font-weight: 700;
+    }
+
+    .option-btn.is-correct {
+      background: var(--positive-container);
+      border-color: var(--positive);
+    }
+
+    .option-btn.is-wrong {
+      background: var(--surface-container-high);
+      border-color: var(--error);
+    }
+
+    .option-letter {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      flex-shrink: 0;
+      border: var(--border-medium);
+      background: var(--surface-paper);
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.8125rem;
+    }
+
+    .feedback-panel {
+      border-left: 5px solid var(--tertiary);
+      background: var(--surface-container-low);
+      padding: var(--space-md);
+      font-size: 0.9375rem;
+    }
+
+    .feedback-panel.is-good {
+      border-left-color: var(--positive);
+      background: var(--positive-container);
+    }
+
+    .feedback-panel.is-bad {
+      border-left-color: var(--error);
+    }
+
+    /* Practicum Layout (15 min) */
+    .practicum-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.85fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .checklist-item {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      padding: var(--space-sm);
+      border: var(--border-medium);
+      background: var(--surface-paper);
+      cursor: pointer;
+    }
+
+    .checklist-item input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      accent-color: var(--tertiary);
+      flex-shrink: 0;
+    }
+
+    .checklist-item.is-checked {
+      background: var(--positive-container);
+    }
+
+    .lab-frame {
+      border: var(--border-thick);
+      background: var(--surface-paper);
+      box-shadow: var(--offset-shadow);
+      padding: var(--space-lg);
+      min-height: 430px;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .lab-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: end;
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--border-medium);
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .field-label {
+      font-weight: 700;
+      font-size: 0.8125rem;
+      color: var(--on-surface);
+    }
+
+    .field-input, .field-select, .field-textarea {
+      border: var(--border-medium);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      padding: var(--space-xs) var(--space-sm);
+      min-height: 40px;
+    }
+
+    .field-select {
+      padding-right: var(--space-lg);
+    }
+
+    .field-textarea {
+      min-height: 90px;
+      resize: vertical;
+    }
+
+    /* Interactive Flowchart SVG (Lesson 10) */
+    .flow-stage {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      gap: var(--space-md);
+      align-items: start;
+    }
+
+    .flow-svg-wrap {
+      border: var(--border-medium);
+      background: var(--surface-container-low);
+      padding: var(--space-md);
+      min-height: 320px;
+    }
+
+    /* Lesson 11 Trace Table */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+
+    .data-table th {
+      background: var(--surface-container-high);
+      border-bottom: 3px solid var(--outline);
+      text-align: left;
+      padding: var(--space-xs) var(--space-sm);
+      font-weight: 700;
+    }
+
+    .data-table td {
+      border-bottom: 1px solid var(--outline-variant);
+      padding: var(--space-xs) var(--space-sm);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .data-table .num {
+      text-align: right;
+      font-family: var(--font-mono);
+    }
+
+    /* Lesson 12 Brochure Preview */
+    .brochure-sheet {
+      display: grid;
+      gap: var(--space-sm);
+      border: var(--border-thick);
+      background: var(--surface-container-low);
+      padding: var(--space-md);
+      min-height: 290px;
+    }
+
+    .brochure-sheet.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .brochure-sheet.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .brochure-sheet.cols-1 { grid-template-columns: minmax(0, 1fr); }
+
+    .brochure-panel {
+      border: 2px dashed var(--outline);
+      background: var(--surface-paper);
+      padding: var(--space-sm);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .brochure-panel-badge {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      padding: 2px 6px;
+      align-self: flex-start;
+      border: 1px solid var(--outline);
+    }
+
+    /* Lesson 13 & 14 Document Mockup */
+    .doc-preview {
+      border: var(--border-thick);
+      background: var(--surface-paper);
+      padding: var(--space-lg);
+      min-height: 280px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .doc-watermark {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      font-size: 2.5rem;
+      font-weight: 800;
+      color: var(--outline-variant);
+      transform: rotate(-28deg);
+      opacity: 0.45;
+      text-align: center;
+    }
+
+    /* Lesson 15 Equation Studio */
+    .eq-output {
+      border: var(--border-thick);
+      background: var(--surface-container-low);
+      padding: var(--space-lg);
+      min-height: 110px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      overflow-x: auto;
+    }
+
+    .eq-keypad {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+
+    /* Lesson 16 Canvas */
+    .paint-canvas-wrap {
+      border: var(--border-thick);
+      background: var(--surface-paper);
+      min-height: 320px;
+      position: relative;
+    }
+
+    .paint-canvas {
+      display: block;
+      width: 100%;
+      height: 320px;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    .swatch-btn {
+      width: 44px;
+      height: 44px;
+      border: var(--border-medium);
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .lab-subpanel {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .lab-subpanel[hidden] {
+      display: none !important;
+    }
+
+    .swatch-btn.is-active {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Self-Assessment Table */
+    .rubric-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr));
+      gap: var(--space-xs);
+      align-items: center;
+      padding: var(--space-sm) 0;
+      border-bottom: 1px solid var(--outline-variant);
+    }
+
+    .rubric-choice {
+      min-height: 40px;
+      border: var(--border-medium);
+      background: var(--surface-paper);
+      color: var(--on-surface);
+      font-size: 0.8125rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: var(--space-xs);
+    }
+
+    .rubric-choice.is-picked-good {
+      background: var(--positive-container);
+      border-color: var(--positive);
+    }
+
+    .rubric-choice.is-picked-mid {
+      background: var(--primary-container);
+    }
+
+    .rubric-choice.is-picked-low {
+      background: var(--surface-container-high);
+      border-color: var(--error);
+    }
+
+    .divider-heavy {
+      border: 0;
+      border-top: var(--rule-heavy);
+      margin: var(--space-sm) 0;
+    }
+
+    .inline-msg {
+      padding: var(--space-sm) var(--space-md);
+      border: var(--border-medium);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-weight: 700;
+      font-size: 0.875rem;
+    }
+
+    /* Container & Responsive Queries */
+    .card-wrapper { container-type: inline-size; }
+
+    @media (max-width: 900px) {
+      .masthead, .lesson-banner, .theory-grid, .practicum-grid, .flow-stage {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-sm);
+        gap: var(--space-md);
+      }
+      .rubric-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <!-- MASTHEAD -->
+    <header class="masthead">
+      <div>
+        <div class="kicker-badge">
+          <i data-lucide="cpu" width="16" height="16" aria-hidden="true"></i>
+          <span>8-р анги · Мэдээллийн технологи · 2-р улирал</span>
+        </div>
+        <h1 class="hero-title">Ангийн <mark>интерактив</mark> ажлын хуудас ба практикум</h1>
+        <p class="hero-sub">
+          Ээлжит хичээл №10–16 бүрийг I Суурь, II Дундаж, III Ахисан, IV Гүнзгий гэсэн 4 түвшинд ангилсан 20 минутын (5 мин онол + 15 мин компьютер практик) нэгдсэн лаборатори.
+        </p>
+      </div>
+
+      <!-- 20-MINUTE CLASSROOM TIMER -->
+      <section class="block timer-card" aria-label="20 минутын хичээлийн цаг хэмжигч">
+        <div class="timer-top">
+          <span class="timer-label">ХИЧЭЭЛИЙН ЦАГ ХЭМЖИГЧ (20:00)</span>
+          <span class="timer-phase-tag" id="timer-phase-badge">5 мин · Онолын дасгал</span>
+        </div>
+        <div class="timer-readout" id="timer-display">05:00</div>
+        <div class="timer-bar-track" aria-hidden="true">
+          <div class="timer-bar-fill" id="timer-bar"></div>
+        </div>
+        <div class="timer-controls">
+          <button type="button" class="btn btn-primary btn-sm" id="timer-toggle-btn" onclick="toggleTimer()">Эхлүүлэх</button>
+          <button type="button" class="btn btn-sm" onclick="switchTimerPhase('theory')">5м Онол</button>
+          <button type="button" class="btn btn-sm" onclick="switchTimerPhase('practice')">15м Практик</button>
+          <button type="button" class="btn btn-sm" onclick="resetTimer()">Дахин</button>
+        </div>
+      </section>
+    </header>
+
+    <!-- OVERALL KPI & EXPORT STRIP -->
+    <section class="kpi-strip" aria-label="Ангийн явцын үзүүлэлт">
+      <div class="kpi-tile is-highlight">
+        <span class="kpi-name">НИЙТ ЯВЦ (№10–16)</span>
+        <span class="kpi-val" id="kpi-completed">0 / 7</span>
+        <span class="kpi-sub">Дууссан ээлжит хичээл</span>
+      </div>
+      <div class="kpi-tile">
+        <span class="kpi-name">ОНОЛЫН ОНОО (5 МИН)</span>
+        <span class="kpi-val" id="kpi-theory-score">0</span>
+        <span class="kpi-sub">Зөв бодсон даалгавар</span>
+      </div>
+      <div class="kpi-tile">
+        <span class="kpi-name">ПРАКТИК АЛХАМ (15 МИН)</span>
+        <span class="kpi-val" id="kpi-practice-steps">0%</span>
+        <span class="kpi-sub">Нийт гүйцэтгэлийн хувь</span>
+      </div>
+      <div class="kpi-tile">
+        <span class="kpi-name">ТАЙЛАН БА ХАДГАЛАЛТ</span>
+        <div style="display:flex; gap:var(--space-xs); flex-wrap:wrap; margin-top:var(--space-xs);">
+          <button type="button" class="btn btn-blue btn-sm" onclick="exportSummaryReport()">Тайлан татах</button>
+          <button type="button" class="btn btn-sm" id="reset-all-btn" onclick="handleResetAll(this)">Явц цэвэрлэх</button>
+        </div>
+        <span class="kpi-sub" id="save-status-text">Автоматаар хадгалагдаж байна</span>
+      </div>
+    </section>
+
+    <!-- LESSON SELECTOR (№10 - №16) -->
+    <section class="section-open" style="--accent: var(--tertiary);">
+      <div class="section-head-row">
+        <div>
+          <span class="section-kicker">ЭЭЛЖИТ ХИЧЭЭЛ СОНГОХ</span>
+          <h2 class="section-title">2-р улирлын 7 ээлжит хичээл (№10–16)</h2>
+        </div>
+        <span class="tag tag-yellow" id="active-lesson-pill">Идэвхтэй: №10</span>
+      </div>
+      <div class="lesson-nav-grid" id="lesson-nav-grid"></div>
+    </section>
+
+    <!-- ACTIVE LESSON WORKSPACE -->
+    <main id="lesson-workspace" style="display:flex; flex-direction:column; gap:var(--space-xl);">
+      <!-- LESSON HEADER & TIER SELECTOR -->
+      <section class="block-paper" aria-label="Сонгосон хичээлийн мэдээлэл ба 4 түвшин">
+        <div class="lesson-banner">
+          <div>
+            <div class="meta-tags" id="lesson-meta-tags"></div>
+            <h2 class="section-title" id="lesson-heading" style="margin-bottom:var(--space-xs);"></h2>
+            <p id="lesson-goal" style="margin:0; color:var(--on-surface-variant);"></p>
+          </div>
+          <div class="block" style="padding:var(--space-md);">
+            <div class="kpi-name" style="margin-bottom:var(--space-xs);">ХИЧЭЭЛИЙН 20 МИНУТЫН БҮТЭЦ</div>
+            <div style="display:flex; flex-direction:column; gap:var(--space-xs); font-size:0.875rem;">
+              <div><strong>1–5 мин:</strong> Онолын дасгал (Түвшинчилсэн тест ба логик)</div>
+              <div><strong>6–20 мин:</strong> Компьютер практик (Интерактив лаборатори)</div>
+              <div><strong>Төгсгөлд:</strong> Өөрийн үнэлгээний хуудас</div>
+            </div>
+          </div>
+        </div>
+
+        <hr class="divider-heavy" style="margin:var(--space-lg) 0;">
+
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--space-sm); margin-bottom:var(--space-md);">
+          <div>
+            <span class="section-kicker">4 ТҮВШИНЧИЛСЭН ДААЛГАВАР</span>
+            <p style="margin:0; font-size:0.875rem; color:var(--on-surface-variant);">
+              Өөрийн түвшинг сонгон онол ба практик даалгаврыг гүйцэтгэнэ үү (хүссэн үедээ ахисан түвшин рүү шилжиж сорих боломжтой).
+            </p>
+          </div>
+        </div>
+
+        <div class="tier-grid" id="tier-grid"></div>
+      </section>
+
+      <!-- PART 1: 5-MINUTE THEORY EXERCISE -->
+      <section class="section-open" style="--accent: var(--tertiary);" aria-label="5 минутын онолын дасгал">
+        <div class="section-head-row">
+          <div>
+            <span class="section-kicker">ХЭСЭГ 1 · 5 МИНУТ</span>
+            <h2 class="section-title">Онолын дасгал (<span id="theory-tier-label">I Суурь</span>)</h2>
+          </div>
+          <button type="button" class="btn btn-sm" onclick="switchTimerPhase('theory'); startTimerIfPaused();">5м цаг эхлүүлэх</button>
+        </div>
+
+        <div class="theory-grid">
+          <div id="theory-questions-container" style="display:flex; flex-direction:column; gap:var(--space-md);"></div>
+          <aside class="block" aria-label="Онолын туслах санамж">
+            <div class="kpi-name" style="margin-bottom:var(--space-xs);">СУРАХ БИЧГИЙН ТУЛГУУР ОЙЛГОЛТ</div>
+            <h3 style="margin:0 0 var(--space-sm) 0; font-size:1.125rem;" id="theory-note-title"></h3>
+            <div id="theory-note-body" style="font-size:0.9375rem;"></div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- PART 2: 15-MINUTE COMPUTER PRACTICE & INTERACTIVE PRACTICUM -->
+      <section class="section-open" style="--accent: var(--primary-container);" aria-label="15 минутын компьютер практик">
+        <div class="section-head-row">
+          <div>
+            <span class="section-kicker">ХЭСЭГ 2 · 15 МИНУТ</span>
+            <h2 class="section-title">Компьютер практик &amp; Интерактив практикум (<span id="practice-tier-label">I Суурь</span>)</h2>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" onclick="switchTimerPhase('practice'); startTimerIfPaused();">15м цаг эхлүүлэх</button>
+        </div>
+
+        <div class="practicum-grid">
+          <!-- Task Instructions & Checklist -->
+          <div class="block" style="display:flex; flex-direction:column; gap:var(--space-md);">
+            <div>
+              <span class="tag tag-yellow" id="practice-tier-badge">I Суурь түвшний даалгавар</span>
+              <h3 id="practice-task-title" style="margin:var(--space-sm) 0 var(--space-xs) 0; font-size:1.125rem;"></h3>
+              <p id="practice-task-desc" style="margin:0; font-size:0.9375rem;"></p>
+            </div>
+
+            <div>
+              <div class="kpi-name" style="margin-bottom:var(--space-xs);">ГҮЙЦЭТГЭХ АЛХМУУД (ШАЛГАХ ХУУДАС)</div>
+              <div id="practice-checklist" style="display:flex; flex-direction:column; gap:var(--space-xs);"></div>
+            </div>
+
+            <div class="feedback-panel" id="practice-homework-note"></div>
+          </div>
+
+          <!-- Interactive Practicum Container -->
+          <div class="lab-frame" id="interactive-lab">
+            <div id="lab-dynamic-host" class="lab-subpanel"></div>
+
+            <!-- Static Lab 15: Equation Composer -->
+            <div id="lab-panel-L15" class="lab-subpanel" hidden>
+              <div class="lab-toolbar">
+                <div class="field-group">
+                  <label class="field-label" for="l15-target">Зорилтот даалгавар сонгох</label>
+                  <select id="l15-target" class="field-select" onchange="setEqTarget(this.value)"></select>
+                </div>
+                <div style="display:flex; align-items:center; gap:var(--space-sm); padding:6px 12px; border:var(--border-medium); background:var(--surface-container-low);">
+                  <span style="font-size:0.8125rem; font-weight:700;">Зорилт:</span>
+                  <span id="eq-target-render"></span>
+                </div>
+                <button type="button" class="btn btn-sm" onclick="loadTargetToEditor()">Жишээ ачаалах</button>
+              </div>
+
+              <div>
+                <div class="kpi-name" style="margin-bottom:var(--space-xs);">EQUATION БҮТЦИЙН ТОВЧЛУУРУУД</div>
+                <div class="eq-keypad" id="eq-keypad-host"></div>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="l15-latex">Томьёоны код (Equation Input):</label>
+                <input id="l15-latex" type="text" class="field-input" style="font-family:var(--font-mono);" value="" oninput="updateEqLatex(this.value)">
+              </div>
+
+              <div class="eq-output" id="eq-live-render"></div>
+              <div class="feedback-panel" id="eq-match-status"></div>
+            </div>
+
+            <!-- Static Lab 16: Geometric Paint Studio -->
+            <div id="lab-panel-L16" class="lab-subpanel" hidden>
+              <div class="lab-toolbar" id="lab16-toolbar-host"></div>
+              <div id="lab16-palette-host" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--space-sm);"></div>
+              <div class="paint-canvas-wrap">
+                <canvas id="paint-canvas" class="paint-canvas" aria-label="Геометр дүрсээр зураг зурах талбар"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PART 3: SELF-ASSESSMENT -->
+      <section class="section-open" style="--accent: var(--secondary);" aria-label="Өөрийн үнэлгээ">
+        <div class="section-head-row">
+          <div>
+            <span class="section-kicker">ХЭСЭГ 3 · ӨӨРИЙН ҮНЭЛГЭЭ</span>
+            <h2 class="section-title">Хичээлийн өөрийн үнэлгээ ба дүгнэлт</h2>
+          </div>
+          <button type="button" class="btn btn-primary" id="complete-lesson-btn" onclick="toggleLessonComplete()">
+            Хичээлийг дууссанаар тэмдэглэх
+          </button>
+        </div>
+
+        <div class="block-paper" style="display:flex; flex-direction:column; gap:var(--space-md);">
+          <p style="margin:0; font-size:0.9375rem; color:var(--on-surface-variant);">
+            Сурах бичгийн өөрийн үнэлгээний загварын дагуу шалгуур бүр дээр өөрийн гүйцэтгэлийг үнэлнэ үү.
+          </p>
+          <div id="self-assessment-rows"></div>
+
+          <div class="field-group" style="margin-top:var(--space-sm);">
+            <label class="field-label" for="reflection-input">Миний дүгнэлт / Хийж чадаагүй эсвэл шинээр сурсан зүйл:</label>
+            <textarea class="field-textarea" id="reflection-input" oninput="saveReflection(this.value)" placeholder="Өнөөдрийн хичээлээр юуг сайн сурсан, аль алхамд анхаарах хэрэгтэйгээ бичээрэй..."></textarea>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer style="border-top:var(--border-thick); padding-top:var(--space-md); font-size:0.8125rem; color:var(--on-surface-variant); display:flex; justify-content:space-between; flex-wrap:wrap; gap:var(--space-sm);">
+      <span>Эх сурвалж: 8-р ангийн «Мэдээллийн технологи» сурах бичиг ба 2-р улирлын ээлжит хичээлийн төлөвлөгөө (№10–16).</span>
+      <span>20 минутын ангийн загвар: 5 мин онол + 15 мин компьютер практик.</span>
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    // =========================================================================
+    // DATA MODEL: LESSONS 10-16, 4 TIERS EACH, THEORY + PRACTICE + RUBRIC
+    // =========================================================================
+    const TIERS = [
+      { id: 't1', roman: 'I', name: `Суурь`, desc: `Үндсэн ойлголтыг таних, зааврын дагуу анхан шатны үйлдэл гүйцэтгэх.` },
+      { id: 't2', roman: 'II', name: `Дундаж`, desc: `Өгөгдсөн нөхцөл ба тохиргоог бие даан өөрчилж, жишээ зохиох.` },
+      { id: 't3', roman: 'III', name: `Ахисан`, desc: `Олон элемент хослуулах, алдааг илрүүлж засах, бүтэц оновчлох.` },
+      { id: 't4', roman: 'IV', name: `Гүнзгий`, desc: `Нийлмэл асуудлыг бие даан шийдвэрлэх, зохиомж ба шийдэл бүтээх.` }
+    ];
+
+    const LESSONS = [
+      {
+        id: 'L10',
+        num: '№10',
+        shortTitle: `Салаалсан алгоритм`,
+        fullTitle: `Салаалсан алгоритм ба нөхцөл шалгах блок схем`,
+        unit: `Үйлдлийн дараалал`,
+        hours: `1 цаг · Улирал 2`,
+        goal: `«Хэрэв ... бол ... үгүй бол ...» бүтэцтэй салаалсан алгоритмыг ойлгож, блок схемээр дүрслэн нөхцөл шалгах туршилт хийнэ.`,
+        noteTitle: `Салаалсан алгоритмын блок дүрсүүд`,
+        noteBody: `
+          <ul style="margin:0; padding-left:1.25rem; display:flex; flex-direction:column; gap:6px;">
+            <li><strong>Зууван дүрс:</strong> Алгоритмын Эхлэл болон Төгсгөл.</li>
+            <li><strong>Параллелограмм:</strong> Өгөгдөл оруулах (Оролт) ба үр дүн хэвлэх (Гаралт).</li>
+            <li><strong>Тэгш өнцөгт:</strong> Тооцоолол, утга олгох энгийн үйлдэл.</li>
+            <li><strong>Ромбо дүрс:</strong> Нөхцөл шалгах («Тийм» ба «Үгүй» гэсэн 2 салаа гаргана).</li>
+          </ul>
+        `,
+        homework: `Гэрийн даалгавар: Тоо эерэг үү эсвэл сөрөг үү гэдгийг шалгах салаалсан алгоритмын блок схемийг дэвтэртээ зурж ирэх.`,
+        rubric: [
+          `Салаалсан алгоритмын нөхцөл шалгах ромбо дүрсийг зөв ялгах`,
+          `«Хэрэв ... бол ... эсвэл ...» загвараар 2 салаа тодорхойлох`,
+          `Оруулсан өгөгдлөөр блок схемийн зөв замыг мөрдөж шалгах`,
+          `Нийлмэл (давхар) нөхцөлтэй салаалсан бодлого зохиох`
+        ],
+        theoryByTier: {
+          t1: [
+            {
+              q: `Блок схемд нөхцөл шалгах («Хэрэв ... бол ...») үйлдлийг ямар дүрсээр тэмдэглэдэг вэ?`,
+              options: [`Тэгш өнцөгт`, `Ромбо`, `Зууван`, `Дугуй`],
+              correct: 1,
+              explain: `Ромбо дүрс нь нөхцөл шалгаад «Тийм» (Үнэн) ба «Үгүй» (Худал) гэсэн 2 салаа үүсгэдэг.`
+            },
+            {
+              q: `Салаалсан алгоритм нь шугаман алгоритмаас юугаараа ялгаатай вэ?`,
+              options: [
+                `Нөхцөл шалгаж аль нэг салааг сонгон биелүүлдэг`,
+                `Бүх үйлдлийг заавал ганцхан шулуун дарааллаар гүйцэтгэдэг`,
+                `Зөвхөн математик томьёогүй үед хэрэглэдэг`
+              ],
+              correct: 0,
+              explain: `Шугаман алгоритм дарааллаар явдаг бол салаалсан алгоритм нь нөхцөлийн үр дүнгээс хамаарч зам сонгодог.`
+            }
+          ],
+          t2: [
+            {
+              q: `Хэрэв X = -7 бол «Хэрэв X >= 0 бол "Эерэг эсвэл тэг", үгүй бол "Сөрөг"» алгоритм ямар үр дүн хэвлэх вэ?`,
+              options: [`Эерэг эсвэл тэг`, `Сөрөг`, `0`, `Алдаа заана`],
+              correct: 1,
+              explain: `-7 >= 0 нөхцөл ХУДАЛ тул «Үгүй» салаа буюу "Сөрөг" гэж хэвлэнэ.`
+            },
+            {
+              q: `Шалгалтын оноо S >= 60 үед «Тэнцсэн» гэх бол S = 60 үед аль салаа ажиллах вэ?`,
+              options: [`Тийм (Тэнцсэн)`, `Үгүй (Тэнцээгүй)`, `Аль нь ч биш`],
+              correct: 0,
+              explain: `«>=» тэмдэгт нь 60-ыг өөрийг нь оруулан шалгах тул 60 >= 60 нь Үнэн болно.`
+            }
+          ],
+          t3: [
+            {
+              q: `Гурван тооны ихийг олох салаалсан алгоритмд хамгийн цөөндөө хэдэн удаа нөхцөл шалгах (ромбо) шаардлагатай вэ?`,
+              options: [`1 удаа`, `2 удаа`, `4 удаа`, `5 удаа`],
+              correct: 1,
+              explain: `Эхлээд A > B эсэхийг шалгаж их утгыг авна, дараа нь түүнийг C-тэй харьцуулна (нийт 2 шалгалт).`
+            },
+            {
+              q: `Нөхцөл: (Нас >= 13 БА Нас <= 18). Хэрэв Нас = 19 бол үр дүн юу вэ?`,
+              options: [`Үнэн (Тийм)`, `Худал (Үгүй)`],
+              correct: 1,
+              explain: `«БА» (AND) холбоос нь хоёр нөхцөл хоёулаа үнэн байхыг шаарддаг. 19 <= 18 худал тул бүхэлдээ худал.`
+            }
+          ],
+          t4: [
+            {
+              q: `«Хэрэв X > 0 бол Y = X * 2; эсвэл хэрэв X == 0 бол Y = 10; үгүй бол Y = X + 5» алгоритмд X = -3 үед Y хэд гарах вэ?`,
+              options: [`-6`, `10`, `2`, `-3`],
+              correct: 2,
+              explain: `X = -3 нь > 0 биш, мөн == 0 биш тул сүүлийн салаа буюу Y = -3 + 5 = 2 ажиллана.`
+            },
+            {
+              q: `Бүрэн бус салаалалт (зөвхөн «Тийм» салаанд үйлдэлтэй, «Үгүй» нь шууд алгасдаг) хэзээ ашигтай вэ?`,
+              options: [
+                `Зөвхөн тодорхой нөхцөл биелсэн үед нэмэлт үйлдэл (жишээ нь хөнгөлөлт тооцох) хийхэд`,
+                `Алгоритмыг төгсгөлгүй давтахад`,
+                `Оролт гаралтгүй үед`
+              ],
+              correct: 0,
+              explain: `Нөхцөл биелээгүй үед ямар нэг өөрчлөлт хийх шаардлагагүй тохиолдолд бүрэн бус салаалалт хэрэглэдэг.`
+            }
+          ]
+        },
+        practiceByTier: {
+          t1: {
+            title: `Тоо эерэг эсвэл сөрөг эсэхийг шалгах`,
+            desc: `Баруун талын блок схемийн симуляторт «Эерэг / Сөрөг» бодлогыг сонгож, -5, 0, 12 утгуудыг оруулан схем аль салаагаар урсаж байгааг ажигла.`,
+            steps: [
+              `Бодлого сонголтоос «1. Тоо эерэг эсвэл сөрөг» горимыг идэвхжүүлэх`,
+              `Оролтын утга дээр -5 бичээд «Алхам ажиллуулах» дарж Үгүй салааг шалгах`,
+              `Оролтын утга дээр 12 бичиж Тийм салааг баталгаажуулах`
+            ]
+          },
+          t2: {
+            title: `Тэгш ба сондгой тоо ялгах салаалалт`,
+            desc: `Симуляторт «Тэгш / Сондгой» бодлогыг сонгож N % 2 == 0 нөхцөлийг өөр өөр тоон дээр турш.`,
+            steps: [
+              `«2. Тэгш эсвэл сондгой» бодлогыг сонгох`,
+              `14 ба 27 тоонуудыг ээлжлэн шалгаж үлдэгдлийн утгыг тэмдэглэх`,
+              `Нөхцөлийн ромбо доторх томьёог тайлбарлах`
+            ]
+          },
+          t3: {
+            title: `Шалгалтын босго оноо (Тэнцсэн / Унасан)`,
+            desc: `«3. Шалгалтын оноо (60+)» горим дээр хязгаарын утгууд болох 59, 60, 61-ийг шалгаж хилийн нөхцөлийг нягтал.`,
+            steps: [
+              `«3. Шалгалтын оноо (60+)» бодлогыг нээх`,
+              `Оноо = 59 болон Оноо = 60 утгуудын зөрүүг блок схем дээр харах`,
+              `Хэрэв босгыг 70 болговол 65 оноо аль замаар орохыг дүгнэх`
+            ]
+          },
+          t4: {
+            title: `Давхар салаалсан алгоритм зохиох (Температур)`,
+            desc: `«4. Агаарын температур (3 нөхцөл)» горимыг ажиллуулж -20°C, +5°C, +26°C утгууд дээр давхар ромбо шалгалтыг шинжил.`,
+            steps: [
+              `«4. Агаарын температур» давхар салаалалтыг сонгох`,
+              `-20, 5, 26 гэсэн 3 утгыг оруулж 3 өөр салаа ажиллахыг шалгах`,
+              `Доод талын «Миний салаалсан бодлого» талбарт өөрийн амьдралын жишээг зохиох`
+            ]
+          }
+        }
+      },
+      {
+        id: 'L11',
+        num: '№11',
+        shortTitle: `Бодлого алгоритмчлах`,
+        fullTitle: `Хялбар үйлдлийн дараалал ашиглан бодлого бодох`,
+        unit: `Үйлдлийн дараалал`,
+        hours: `1 цаг · Улирал 2`,
+        goal: `Математик болон ахуйн бодлогыг хувьсагч, томьёо, үйлдлийн дараалалд буулган утгын хүснэгтээр (Trace Table) туршиж бодно.`,
+        noteTitle: `Асуудлыг алгоритм болгох 4 алхам`,
+        noteBody: `
+          <ul style="margin:0; padding-left:1.25rem; display:flex; flex-direction:column; gap:6px;">
+            <li><strong>1. Оролт:</strong> Бидэнд ямар өгөгдөл мэдэгдэж байна вэ?</li>
+            <li><strong>2. Томьёо (Боловсруулалт):</strong> Ямар дарааллаар бодох вэ? (жишээ нь нийлбэр, дундаж, Пифагор).</li>
+            <li><strong>3. Гаралт:</strong> Эцсийн ямар хариуг хэвлэх вэ?</li>
+            <li><strong>4. Шалгалт:</strong> Тоон жишээ орлуулан утгын хүснэгтээр баталгаажуулах.</li>
+          </ul>
+        `,
+        homework: `Гэрийн даалгавар: Сурах бичгийн сандал үйлдвэрлэлийн бодлого эсвэл дүрсийн талбай, периметрийг олох алгоритмыг дэвтэрт бичих.`,
+        rubric: [
+          `Бодлогын оролт, боловсруулалт, гаралтыг зөв ялгах`,
+          `Томьёо ба үйлдлийн дарааллыг алдаагүй бичих`,
+          `Алгоритмын алхам бүрийн хувьсагчийн утгыг хүснэгтээр шалгах`,
+          `Бодит ахуйн бодлогыг математик загварт шилжүүлэн тооцоолох`
+        ],
+        theoryByTier: {
+          t1: [
+            {
+              q: `Тэгш өнцөгтийн урт a, өргөн b мэдэгдэж байвал периметрийг олох зөв томьёо аль нь вэ?`,
+              options: [`P = a * b`, `P = 2 * (a + b)`, `P = a + b`, `P = a / b`],
+              correct: 1,
+              explain: `Тэгш өнцөгтийн периметр нь 4 талын нийлбэр тул P = 2 * (a + b) байна.`
+            },
+            {
+              q: `10 хоногт хийсэн нийт сандлын тоо S = 150 бол өдрийн дунджийг ямар үйлдлээр олох вэ?`,
+              options: [`150 * 10`, `150 / 10`, `150 - 10`, `150 + 10`],
+              correct: 1,
+              explain: `Дундаж = Нийт тоо / Хоногийн тоо буюу 150 / 10 = 15 сандал.`
+            }
+          ],
+          t2: [
+            {
+              q: `Хувьсагч: A = 4; B = 6; A = A + B; B = A * 2. Эцэст нь B ямар утгатай болох вэ?`,
+              options: [`12`, `20`, `10`, `24`],
+              correct: 1,
+              explain: `Эхлээд A = 4 + 6 = 10 болно. Дараа нь шинэ A-г ашиглан B = 10 * 2 = 20 болно.`
+            },
+            {
+              q: `Тэгш өнцөгт гурвалжны катетууд a = 3, b = 4 бол Пифагорын томьёогоор гипотенуз c хэд вэ?`,
+              options: [`5`, `7`, `12`, `25`],
+              correct: 0,
+              explain: `c = √(3² + 4²) = √(9 + 16) = √25 = 5.`
+            }
+          ],
+          t3: [
+            {
+              q: `Дэлгүүрт нийт үнэ T > 50000 бол 10% хөнгөлөлт үзүүлнэ. T = 60000 үед төлөх дүн хэд вэ?`,
+              options: [`50000₮`, `54000₮`, `6000₮`, `66000₮`],
+              correct: 1,
+              explain: `60000 * 0.10 = 6000₮ хөнгөлөлт хасагдаад 60000 - 6000 = 54000₮ болно.`
+            },
+            {
+              q: `Хоёр хувьсагч X ба Y-ийн утгыг хооронд нь солихын тулд яагаад гуравдагч T (түр) хувьсагч хэрэгтэй вэ?`,
+              options: [
+                `Шууд X = Y гэвэл X-ийн хуучин утга устах учраас`,
+                `Компьютер 2 хувьсагч хадгалж чаддаггүй учраас`,
+                `Тоог заавал тэгш болгохын тулд`
+              ],
+              correct: 0,
+              explain: `T = X; X = Y; Y = T гэж дамжуулснаар анхны X утга алдагдахгүй.`
+            }
+          ],
+          t4: [
+            {
+              q: `Функцийн хүснэгтэн загвар y = 2x + 3 дээр x = {1, 2, 3, 4} утгуудад харгалзах y утгуудын нийлбэр хэд вэ?`,
+              options: [`20`, `24`, `32`, `18`],
+              correct: 2,
+              explain: `x=1→5, x=2→7, x=3→9, x=4→11. Нийлбэр: 5 + 7 + 9 + 11 = 32.`
+            },
+            {
+              q: `10 хоногийн сандал үйлдвэрлэлийн бодлогыг алгоритмчлах үед өдрийн төлөвлөгөө N = 12 бол зорилго биелсэн эсэхийг яаж шалгах вэ?`,
+              options: [
+                `Дунджийг (S / 10) >= 12 эсэхийг салаалсан нөхцөлөөр шалгана`,
+                `Нийлбэрийг 10-аар үржүүлнэ`,
+                `Зөвхөн эхний өдрийг шалгана`
+              ],
+              correct: 0,
+              explain: `Дундаж эсвэл нийлбэрийг зорилтот утгатай (12 * 10 = 120) харьцуулж дүгнэнэ.`
+            }
+          ]
+        },
+        practiceByTier: {
+          t1: {
+            title: `Тэгш өнцөгтийн талбай ба периметрийн алгоритм`,
+            desc: `Тооцооллын лабораториос «Тэгш өнцөгт» бодлогыг сонгож, урт ба өргөнийг өөрчлөн алхам бүрийн утгыг (Trace Table) ажигла.`,
+            steps: [
+              `«1. Тэгш өнцөгт (Талбай, Периметр)» горимыг сонгох`,
+              `a = 8, b = 5 болгож алхам бүрийн үр дүнг шалгах`,
+              `b = 8 болгож квадрат үед P ба S хэрхэн тэнцүү/ялгаатай байгааг харах`
+            ]
+          },
+          t2: {
+            title: `Пифагорын томьёо ба тэгш өнцөгт гурвалжин`,
+            desc: `«2. Пифагорын теорем» горимыг сонгон катетуудыг тохируулж гипотенуз c-ийн бодолтыг турш.`,
+            steps: [
+              `«2. Пифагорын теорем» бодлогыг сонгох`,
+              `a = 6, b = 8 болгож c = 10 гарахыг батлах`,
+              `Trace Table хүснэгтэд a², b², нийлбэр, язгуурын алхмуудыг шалгах`
+            ]
+          },
+          t3: {
+            title: `10 хоногийн сандал үйлдвэрлэл (Сурах бичгийн бодлого)`,
+            desc: `«3. 10 хоногийн сандал үйлдвэрлэл» горимд өдөр бүрийн тоог өөрчлөн нийт, дундаж, хамгийн их/бага өдрийг тооцоол.`,
+            steps: [
+              `«3. 10 хоногийн сандал» горимыг сонгох`,
+              `3-р болон 7-р өдрийн тоог нэмэгдүүлж дундаж хэрхэн өөрчлөгдөхийг харах`,
+              `Дундаж >= 15 байхаар утгуудыг тохируулах`
+            ]
+          },
+          t4: {
+            title: `Хямдрал ба татвартай худалдан авалтын алгоритм`,
+            desc: `«4. Худалдан авалтын хөнгөлөлт» горимоор барааны үнэ, тоо хэмжээ өөрчлөгдөхөд босго нөхцөл хэрхэн ажиллахыг шинжил.`,
+            steps: [
+              `«4. Худалдан авалтын хөнгөлөлт» горимыг сонгох`,
+              `Нийт дүн 50,000₮-өөс бага ба их хоёр тохиолдлыг турших`,
+              `Алгоритмын дарааллыг харьцуулж эцсийн хэмнэлтийг тооцох`
+            ]
+          }
+        }
+      },
+      {
+        id: 'L12',
+        num: '№12',
+        shortTitle: `Нугалмал танилцуулга`,
+        fullTitle: `Нугалмал танилцуулга бүтээцгээе (3 багана)`,
+        unit: `Бичиг баримт боловсруулах технологи`,
+        hours: `1 цаг · Улирал 2`,
+        goal: `MS Word програм дээр цаасны чиглэлийг хэвтээ (Landscape) болгож, 3 баганад хуваасан нугалмал танилцуулгын (Brochure) бүтцийг төлөвлөж бүтээнэ.`,
+        noteTitle: `Нугалмал танилцуулгын 6 нүүрний байрлал (Зураг 2.1.1)`,
+        noteBody: `
+          <ul style="margin:0; padding-left:1.25rem; display:flex; flex-direction:column; gap:6px;">
+            <li><strong>1-р тал (Хойд/Гадна тал):</strong> Зүүн талд <strong>5 (Дотор эвхээс)</strong>, Голд <strong>6 (Ар тал)</strong>, Баруун талд <strong>1 (Нүүр хуудас)</strong>.</li>
+            <li><strong>2-р тал (Дотор тал):</strong> Зүүн <strong>2 (Дотор зүүн)</strong>, Гол <strong>3 (Дотор гол)</strong>, Баруун <strong>4 (Дотор баруун)</strong>.</li>
+            <li><strong>Командууд:</strong> <code>Layout → Orientation → Landscape</code>, <code>Columns → Three</code>, <code>Insert → Page Break</code>.</li>
+          </ul>
+        `,
+        homework: `Гэрийн даалгавар: Сургуулийнхаа эсвэл «Агаарын бохирдол» сэдвээр нугалмал танилцуулгын ноорог эхийг бэлтгэх.`,
+        rubric: [
+          `Хуудасны чиглэлийг Landscape болгон зөв тохируулах`,
+          `Хуудсыг 3 тэнцүү баганад хувааж, баганын зайг тохируулах`,
+          `1–6 нүүрний (Нүүр, Ар тал, Дотор 2-3-4) дарааллыг алдаагүй байрлуулах`,
+          `Агуулгыг хуудас хооронд шилжүүлэх Page Break / Column Break ашиглах`
+        ],
+        theoryByTier: {
+          t1: [
+            {
+              q: `Нугалмал танилцуулга (3 эвхдэг) хийхэд цаасны чиглэлийг ямар болгох нь тохиромжтой вэ?`,
+              options: [`Босоо (Portrait)`, `Хэвтээ (Landscape)`],
+              correct: 1,
+              explain: `А4 цаасыг 3 баганад хувааж эвхэхэд Хэвтээ (Landscape) чиглэл өргөн зай гаргадаг.`
+            },
+            {
+              q: `MS Word дээр баримтыг 3 багана болгох команд аль цэсэнд байдаг вэ?`,
+              options: [`Layout (Page Layout) → Columns`, `View → Zoom`, `Review → Spelling`],
+              correct: 0,
+              explain: `Layout цэсний Columns хэрэгслээр 1, 2, 3 багана сонгоно.`
+            }
+          ],
+          t2: [
+            {
+              q: `Хойд (гадна) талын хуудсанд эвхэж харахад хамгийн БАРУУН талын баганад аль нүүр байрладаг вэ?`,
+              options: [`5-р нүүр`, `6-р нүүр (Ар тал)`, `1-р нүүр (Нүүр хуудас)`, `2-р нүүр`],
+              correct: 2,
+              explain: `Гурван нугалж эвхэхэд гадна талын баруун багана нь танилцуулгын хамгийн эхний Нүүр (1) болдог.`
+            },
+            {
+              q: `Хоёр дахь хуудас руу (Дотор тал руу) шууд шилжихэд аль командыг ашигладаг вэ?`,
+              options: [`[Insert] → [Page Break]`, `[File] → [Close]`, `[Home] → [Bold]`],
+              correct: 0,
+              explain: `Enter товчийг олон дарахын оронд [Insert] → [Page Break] (Ctrl+Enter) хийх нь зөв.`
+            }
+          ],
+          t3: [
+            {
+              q: `Хойд талын 3 баганын зөв дараалал (Зүүнээс баруун тийш) аль нь вэ?`,
+              options: [`1 - 2 - 3`, `5 - 6 - 1`, `6 - 5 - 1`, `2 - 3 - 4`],
+              correct: 1,
+              explain: `Сурах бичгийн Зураг 2.1.1 ёсоор гадна тал нь Зүүн: 5, Гол: 6 (Ар тал), Баруун: 1 (Нүүр) байрлалтай.`
+            },
+            {
+              q: `Нэг баганын төгсгөлөөс дараагийн багана руу бичвэрийг шилжүүлэхэд юу ашигладаг вэ?`,
+              options: [`Column Break`, `Line Spacing`, `Watermark`],
+              correct: 0,
+              explain: `Layout → Breaks → Column Break нь текстийг шууд зэргэлдээ багана руу шилжүүлнэ.`
+            }
+          ],
+          t4: [
+            {
+              q: `Нугалмал танилцуулга хэвлэх үед 2 талын эвхээс яг давхцахын тулд аль тохиргоог анхаарах ёстой вэ?`,
+              options: [
+                `Хуудасны зүүн, баруун захын зай (Margins) болон баганын хоорондын зай (Spacing) тэнцүү байх`,
+                `Үсгийн өнгийг заавал хар болгох`,
+                `Зөвхөн 1 багана сонгох`
+              ],
+              correct: 0,
+              explain: `Хэрэв захын зай тэнцүү биш бол цаасны ар, өвөр хоёрын нугалаас зөрнө.`
+            },
+            {
+              q: `Агаарын бохирдлын нугалмал танилцуулгад 5-р нүүр буюу дотор эвхэгдэх хавтаст ямар мэдээлэл байх нь оновчтой вэ?`,
+              options: [
+                `Товч дүгнэлт, уриалга эсвэл холбоо барих мэдээлэл`,
+                `Гарчиг ба нүүр зураг`,
+                `Хоосон үлдээнэ`
+              ],
+              correct: 0,
+              explain: `Нүүр (1) нээгдэхийн хамт гарч ирдэг тул товч уриалга, санамж байрлуулахад тохиромжтой.`
+            }
+          ]
+        },
+        practiceByTier: {
+          t1: {
+            title: `Хуудасны чиглэл ба 3 багана үүсгэх`,
+            desc: `Баруун талын Brochure Бүтээгч дээр чиглэлийг «Хэвтээ (Landscape)», баганын тоог «3 багана» болгож тохируул.`,
+            steps: [
+              `Чиглэлийг «Хэвтээ (Landscape)» болгох`,
+              `Баганын тоог «3 багана» гэж сонгох`,
+              `1-р нүүр (Нүүр хуудас) дээр танилцуулгын гарчгаа бичих`
+            ]
+          },
+          t2: {
+            title: `Гадна талын 5–6–1 бүтцийг бөглөх`,
+            desc: `«Гадна тал (5-6-1)» горимд 1 (Нүүр), 6 (Ар тал), 5 (Дотор эвхээс) багануудад тохирох агуулгыг бич.`,
+            steps: [
+              `«Гадна тал (5-6-1)» горимд ажиллах`,
+              `1-р баганад сэдэв ("Агаарын бохирдол" эсвэл "Манай сургууль"), 6-д эх сурвалж, 5-д зөвлөмж бичих`,
+              `Багана хоорондын зайг 1.0 см орчим болгож харах`
+            ]
+          },
+          t3: {
+            title: `Дотор талын 2–3–4 нүүр ба Page Break шилжилт`,
+            desc: `«Дотор тал (2-3-4)» руу шилжиж 3 баганад уялдаатай бүтэцтэй мэдээлэл оруул.`,
+            steps: [
+              `«Дотор тал (2-3-4)» таб руу шилжих`,
+              `2-р нүүрт шалтгаан, 3-р нүүрт тоон баримт, 4-р нүүрт шийдлийг бичих`,
+              `Хоёр талын (5-6-1 ба 2-3-4) уялдааг шалгах`
+            ]
+          },
+          t4: {
+            title: `Бүрэн эхтэй нугалмал танилцуулга угсрах`,
+            desc: `6 нүүрийг бүхэлд нь уншигдахуйц, тэнцвэртэй зайтай болгон бэлдэж, татаж авах.`,
+            steps: [
+              `Гадна (5-6-1) ба Дотор (2-3-4) бүх 6 нүүрийг бүрэн бөглөх`,
+              `Захын зай ба баганын зайг жигдлэх`,
+              `«Эхийг татах (.txt)» товчоор ажлаа хадгалж авах`
+            ]
+          }
+        }
+      },
+      {
+        id: 'L13',
+        num: '№13',
+        shortTitle: `Загвар ба Style`,
+        fullTitle: `Баримтыг хялбараар үүсгэцгээе (Templates & Styles)`,
+        unit: `Бичиг баримт боловсруулах технологи`,
+        hours: `1 цаг · Улирал 2`,
+        goal: `Бэлэн загвар (Word Template .dotx) үүсгэж хадгалах, мөн Styles хэрэгслээр баримтын бичвэрийг хурдан, нэгдмэл хэлбэржүүлэхэд суралцана.`,
+        noteTitle: `Template (.dotx) болон Styles`,
+        noteBody: `
+          <ul style="margin:0; padding-left:1.25rem; display:flex; flex-direction:column; gap:6px;">
+            <li><strong>Word Template (.dotx):</strong> <code>[File] → [Save As] → [Word Template]</code>. Нээх бүрд эх загвар нь өөрчлөгдөхгүй шинэ баримт үүсдэг.</li>
+            <li><strong>Styles:</strong> Гарчиг (Heading 1, Heading 2), Үндсэн текст (Normal), Ишлэл (Quote) зэргийг урьдчилан тодорхойлсон багц.</li>
+            <li><strong>Change Style:</strong> Баримтын бүх үсгийн фонт, өнгө, зайг нэг дор өөрчлөх боломжтой.</li>
+          </ul>
+        `,
+        homework: `Гэрийн даалгавар: «Мэдээллийн аюулгүй байдал» сэдэвтэй 1 хуудас баримтыг бэлэн загвар ба Styles ашиглан бэлтгэх.`,
+        rubric: [
+          `Ердийн баримт (.docx) болон загвар файл (.dotx)-ын ялгааг тайлбарлах`,
+          `Heading 1, Heading 2, Normal хэв маягийг зөв догол мөрөнд оноох`,
+          `Change Style ашиглан баримтын өнгө, фонтыг бүхэлд нь өөрчлөх`,
+          `Загвар файлыг зөв нэр, өргөтгөлөөр хадгалах дарааллыг мөрдөх`
+        ],
+        theoryByTier: {
+          t1: [
+            {
+              q: `MS Word програмд баримтыг бэлэн загвар болгон хадгалахдаа ямар төрөл (Save as type) сонгодог вэ?`,
+              options: [`Word Document (.docx)`, `Word Template (.dotx)`, `Plain Text (.txt)`],
+              correct: 1,
+              explain: `Загвар болгож олон дахин ашиглахын тулд Word Template (.dotx) төрлийг сонгоно.`
+            },
+            {
+              q: `Баримтын бүлгийн гол гарчгийг ямар Style-аар тэмдэглэх нь зөв бэ?`,
+              options: [`Normal`, `Heading 1`, `Footnote`],
+              correct: 1,
+              explain: `Гол гарчигт Heading 1, дэд гарчигт Heading 2, үндсэн бичвэрт Normal ашигладаг.`
+            }
+          ],
+          t2: [
+            {
+              q: `Загвар (Template) файл ба ердийн файл хоёрын гол ялгаа юу вэ?`,
+              options: [
+                `Загварыг нээхэд хуулбар шинэ баримт үүсдэг тул эх загвар хэвээр үлдэнэ`,
+                `Загвар файлд зураг оруулж болдоггүй`,
+                `Загвар файл зөвхөн 1 мөр бичвэр багтаадаг`
+              ],
+              correct: 0,
+              explain: `Загвар нь суурь хэв шинжийг хадгалж, шинэ баримт бүрд бэлэн бүтэц олгодог.`
+            },
+            {
+              q: `20 хуудас баримтын бүх 15 гарчгийн өнгийг 1 удаад солихын тулд юу хийх вэ?`,
+              options: [
+                `Heading 1 Style-ийг өөрчлөх буюу Change Style хийх`,
+                `Гарчиг бүрийг нэг бүрчлэн тэмдэглэж будах`,
+                `Бүх текстийг устгаад дахин бичих`
+              ],
+              correct: 0,
+              explain: `Style ашигласан бол ганц Style-аа засахад бүх гарчиг зэрэг шинэчлэгдэнэ.`
+            }
+          ],
+          t3: [
+            {
+              q: `Сурах бичгийн Дасгал 4 ёсоор «agaariin_bokhirdol» загвар файлыг хаанаас хадгалдаг вэ?`,
+              options: [
+                `[File] → [Save As] → [Word Template]`,
+                `[Insert] → [Picture]`,
+                `[Review] → [Track Changes]`
+              ],
+              correct: 0,
+              explain: `[File] → [Save As] цонхны Save as type хэсгээс Word Template сонгоно.`
+            },
+            {
+              q: `Heading 1 ба Heading 2 Style ашиглахын бас нэг давуу тал юу вэ?`,
+              options: [
+                `Автомат гарчиглалтын бүтэц (Table of Contents) үүсгэхэд бэлэн болдог`,
+                `Файлын хэмжээг 10 дахин томруулдаг`,
+                `Хэвлэгчийн хорыг хэмнэдэггүй`
+              ],
+              correct: 0,
+              explain: `Word нь Heading 1–3 хэв маягийг таньж автомат агуулгын жагсаалт үүсгэдэг.`
+            }
+          ],
+          t4: [
+            {
+              q: `Бэлэн загвар (.dotx) дотор засах шаардлага гарвал хэрхэн нээх вэ?`,
+              options: [
+                `Файлын өөрийнх нь загвар дээр [File] → [Open] ашиглан эх .dotx файлыг нээж засна`,
+                `Давхар товшиход л эх загвар засагдана`,
+                `Загвар файлыг засах боломжгүй`
+              ],
+              correct: 0,
+              explain: `Давхар товшиход шинэ .docx үүсдэг тул эх загварыг засахдаа програмын File → Open ашиглана.`
+            },
+            {
+              q: `Change Style хэрэгслээр юуг зэрэг өөрчилж болдог вэ?`,
+              options: [
+                `Style Set, Өнгөний багц (Colors), Үсгийн фонт (Fonts), Догол мөр хоорондын зай`,
+                `Зөвхөн хуудасны дугаар`,
+                `Компьютерийн дэлгэцийн гэрэл`
+              ],
+              correct: 0,
+              explain: `Change Style нь баримтын өнгө, фонт, мөр/догол мөрийн зайг иж бүрнээр нь сольдог.`
+            }
+          ]
+        },
+        practiceByTier: {
+          t1: {
+            title: `Бэлэн текстэд Style оноох`,
+            desc: `Баруун талын Style Студи дээр догол мөр тус бүрт Heading 1, Heading 2, Normal хэв маягийг зөв сонгон оноо.`,
+            steps: [
+              `1-р мөрийг «Heading 1» (Гол гарчиг) болгох`,
+              `3-р мөрийг «Heading 2» (Дэд гарчиг) болгох`,
+              `Үндсэн догол мөрүүдийг «Normal» хэв маягт оруулах`
+            ]
+          },
+          t2: {
+            title: `Change Style-аар өнгө ба фонт солих`,
+            desc: `Хэв маяг оноосон баримтын өнгөний багц (Color Set) болон мөр хоорондын зайг Change Style-аар шинэчил.`,
+            steps: [
+              `Баримтын загварын багцыг «Академик цэнхэр» эсвэл «Сонгодог» болгох`,
+              `Мөр хоорондын зайг 1.5 болгож уншигдах байдлыг сайжруулах`,
+              `Урьдчилан харах цонхонд бүх гарчиг зэрэг өөрчлөгдсөнийг шалгах`
+            ]
+          },
+          t3: {
+            title: `Ишлэл ба жагсаалт хослуулсан Style баримт`,
+            desc: `Баримтад «Quote» (Ишлэл) болон дэд гарчгийн шатлалыг ашиглан цэгцтэй бүтэц үүсгэ.`,
+            steps: [
+              `Чухал дүгнэлт мөрөнд «Quote (Онцлох)» хэв маяг өгөх`,
+              `Хадгалах төрлөөс «Word Template (.dotx)» сонгох`,
+              `Файлын нэрийг «agaariin_bokhirdol» гэж тохируулан загвар хадгалах`
+            ]
+          },
+          t4: {
+            title: `Өөрийн ангийн загвар (Template) зохиох`,
+            desc: `Гарчгийн текстийг өөрийн сэдвээр («Мэдээллийн аюулгүй байдал») сольж, цогц загвар болгон хадгал.`,
+            steps: [
+              `Гарчиг ба дэд гарчгийн бичвэрийг өөрийн сэдвээр шинэчлэх`,
+              `Тохиромжтой Style Set ба зайг хослуулах`,
+              `«Загвар хадгалах» товчоор .dotx загварын тайлан гаргах`
+            ]
+          }
+        }
+      },
+      {
+        id: 'L14',
+        num: '№14',
+        shortTitle: `Загварлаг баримт`,
+        fullTitle: `Загварлаг баримт үүсгэцгээе (Cover, Watermark, Border)`,
+        unit: `Бичиг баримт боловсруулах технологи`,
+        hours: `1 цаг · Улирал 2`,
+        goal: `Баримтад хавтасны хуудас (Cover Page), хуудасны хүрээ (Page Borders), дэвсгэр өнгө (Page Color), усан тэмдэг (Watermark) болон SmartArt бүдүүвч оруулж гоо зүйг сайжруулна.`,
+        noteTitle: `Баримтын чимэглэлийн хэрэгслүүд`,
+        noteBody: `
+          <ul style="margin:0; padding-left:1.25rem; display:flex; flex-direction:column; gap:6px;">
+            <li><strong>Cover Page:</strong> <code>[Insert] → [Cover Page]</code> — ном, тайлангийн нүүр хуудас.</li>
+            <li><strong>Watermark:</strong> <code>[Design] → [Watermark]</code> — хуудасны ард бүдэг харагдах тамга («НООРОГ», «НУУЦ»).</li>
+            <li><strong>Page Borders &amp; Color:</strong> Хуудасны хүрээ ба дэвсгэр өнгийг агуулгад нийцүүлэн сонгох.</li>
+            <li><strong>SmartArt:</strong> Зохион байгуулалттай бүдүүвч (жишээ нь «Агаарын бохирдлыг бууруулах арга зам»).</li>
+          </ul>
+        `,
+        homework: `Гэрийн даалгавар: Өөрийн дуртай номын товч танилцуулгад хавтасны хуудас, усан тэмдэг болон хүрээ оруулах.`,
+        rubric: [
+          `Cover Page оруулж гарчиг, зохиогч, огноог тохируулах`,
+          `Усан тэмдэг (Watermark)-ийг бичвэрт саад болохгүйгээр байрлуулах`,
+          `Хуудасны хүрээ (Page Borders) болон дэвсгэр өнгийг зохицолтой сонгох`,
+          `SmartArt бүдүүвчээр санааг цэгцтэй илэрхийлэх`
+        ],
+        theoryByTier: {
+          t1: [
+            {
+              q: `Баримтын хуудас бүрийн ард бүдэг харагддаг «НООРОГ» эсвэл сургуулийн нэрийн тамгыг юу гэдэг вэ?`,
+              options: [`Watermark (Усан тэмдэг)`, `Page Number`, `Header`],
+              correct: 0,
+              explain: `Watermark нь текстийн ард бүдэг фон болж харагддаг усан тэмдэг юм.`
+            },
+            {
+              q: `Баримтад бэлэн нүүр (хавтас) оруулах команд аль нь вэ?`,
+              options: [`[Insert] → [Cover Page]`, `[View] → [Ruler]`, `[Mailings] → [Envelopes]`],
+              correct: 0,
+              explain: `Insert цэсний Pages бүлэгт Cover Page байдаг.`
+            }
+          ],
+          t2: [
+            {
+              q: `Page Color (хуудасны дэвсгэр өнгө) сонгох үед хамгийн түрүүнд юуг анхаарах ёстой вэ?`,
+              options: [
+                `Бичвэрийн өнгө ба дэвсгэрийн ялгарал (контраст) тод уншигдахуйц байх`,
+                `Заавал тод улаан өнгө авах`,
+                `Үсгийг 6pt болгож жижигрүүлэх`
+              ],
+              correct: 0,
+              explain: `Цайвар дэвсгэрт бараан үсэг байх нь уншигдах чадварыг хадгалдаг.`
+            },
+            {
+              q: `«Агаарын бохирдлыг бууруулах арга зам» зэрэг шаталсан эсвэл жагсаалтын санааг графикаар үзүүлэхэд аль хэрэгсэл тохирох вэ?`,
+              options: [`SmartArt`, `Equation`, `Word Count`],
+              correct: 0,
+              explain: `SmartArt нь текст мэдээллийг бэлэн бүдүүвч, диаграмм болгон харуулдаг.`
+            }
+          ],
+          t3: [
+            {
+              q: `Хуудасны хүрээ (Page Borders) татахдаа зөвхөн ЭХНИЙ хуудсанд хүрээтэй байлгахыг хүсвэл хаанаас тохируулах вэ?`,
+              options: [
+                `Borders and Shading цонхны Apply to: «This section - First page only»`,
+                `Бүх хуудсыг устгана`,
+                `Watermark унтраана`
+              ],
+              correct: 0,
+              explain: `Apply to сонголтоор зөвхөн эхний хуудас эсвэл бүх баримтад хүрээ өгч болно.`
+            },
+            {
+              q: `Watermark хэвлэхэд цаасан дээр тод хар гарч бичвэрийг халхлаад байвал ямар тохиргоог идэвхжүүлэх вэ?`,
+              options: [`Semitransparent (Хагас тунгалаг)`, `Bold`, `Underline`],
+              correct: 0,
+              explain: `Semitransparent горим нь усан тэмдгийг зөөлөн бүдэгрүүлж үндсэн текстийг тод үлдээдэг.`
+            }
+          ],
+          t4: [
+            {
+              q: `Аливаа баримтыг загварлаг болгохдоо хэт олон өнгө, хүрээ, эффект зэрэгцүүлэх нь ямар сул талтай вэ?`,
+              options: [
+                `Уншигчийн анхаарлыг сарниулж, мэргэжлийн цэгцтэй байдлыг алдагдуулна`,
+                `Файлыг автоматаар устгана`,
+                `Үсгийн алдааг засна`
+              ],
+              correct: 0,
+              explain: `Гоо зүйн зарчим ёсоор 1–2 үндсэн өнгө, тодорхой зай ба даруухан хүрээ хамгийн цэвэр харагддаг.`
+            },
+            {
+              q: `Cover Page оруулсны дараа хуудасны дугаарлалтыг 2-р хуудаснаас «1» гэж эхлүүлэхэд юу хийдэг вэ?`,
+              options: [
+                `Header & Footer дотор «Different First Page» чагтлах`,
+                `Эхний хуудсыг хайчлах`,
+                `Дугаарыг гараар бичих`
+              ],
+              correct: 0,
+              explain: `Different First Page тохиргоо нь нүүр хавтсыг дугаар, хөл толгойноос тусгаарладаг.`
+            }
+          ]
+        },
+        practiceByTier: {
+          t1: {
+            title: `Cover Page ба Page Border тохируулах`,
+            desc: `Баримт Дизайнер дээр хавтасны төрлийг сонгож, хуудсандаа энгийн хүрээ тавь.`,
+            steps: [
+              `Хавтасны загвараас «Орчин үеийн тууз» эсвэл «Сонгодог» сонгох`,
+              `Хуудасны хүрээг «Энгийн шулуун» болгох`,
+              `Гарчиг талбарт өөрийн дуртай ном эсвэл сэдвийн нэрийг бичих`
+            ]
+          },
+          t2: {
+            title: `Усан тэмдэг (Watermark) ба Дэвсгэр өнгө`,
+            desc: `Баримтад «8-Р АНГИ» эсвэл «НООРОГ» усан тэмдэг нэмж, цайвар дэвсгэр өнгөтэй зохицуул.`,
+            steps: [
+              `Усан тэмдэг талбарт бичвэр оруулж «Хагас тунгалаг» горимыг шалгах`,
+              `Хуудасны дэвсгэр өнгийг «Цайвар шаргал» эсвэл «Зөөлөн цэнхэр» болгох`,
+              `Бичвэр тод уншигдаж буй эсэхийг шалгах`
+            ]
+          },
+          t3: {
+            title: `SmartArt бүдүүвч оруулах (Сурах бичгийн жишээ)`,
+            desc: `«Агаарын бохирдлыг бууруулах арга зам» SmartArt бүдүүвчийг идэвхжүүлэн зангилаануудыг засварла.`,
+            steps: [
+              `SmartArt бүдүүвчийг «Харагдах» болгож асаах`,
+              `Доторх 4 шийдлийг (Гэр хороолол, Нарны эрчим хүч, Утаагүй зуух, Хууль зүй) шалгах`,
+              `Давхар хүрээ (Double Border)-тэй хослуулж үзэмжийг тааруулах`
+            ]
+          },
+          t4: {
+            title: `Бүрэн хавтасласан цогц тайлан бүтээх`,
+            desc: `Cover Page + Watermark + Border + SmartArt бүгдийг нэгдсэн өнгө, загварын зохицолтойгоор тохируул.`,
+            steps: [
+              `Өөрийн сэдэв, зохиогчийн нэрийг бүрэн бичих`,
+              `Бүх чимэглэлийг уншигдах чадвартай нийцүүлэн тохируулах`,
+              `Дизайны үр дүнг «Тайлан хуулах» товчоор хадгалах`
+            ]
+          }
+        }
+      },
+      {
+        id: 'L15',
+        num: '№15',
+        shortTitle: `Математик бичиглэл`,
+        fullTitle: `Математик бичиглэл хэрхэн оруулах вэ? (Equation)`,
+        unit: `Бичиг баримт боловсруулах технологи`,
+        hours: `1 цаг · Улирал 2`,
+        goal: `MS Word програмын Equation хэрэгслийг ашиглан энгийн бутархай, зэрэг, язгуур, нийлбэр зэрэг математик томьёог дижитал хэлбэрээр алдаагүй бичиж сурна.`,
+        noteTitle: `Equation цэсний үндсэн бүтцүүд`,
+        noteBody: `
+          <ul style="margin:0; padding-left:1.25rem; display:flex; flex-direction:column; gap:6px;">
+            <li><strong>Оруулах зам:</strong> <code>[Insert] → [Equation]</code> (товчлуур: <code>Alt + =</code>).</li>
+            <li><strong>Fraction (Бутархай):</strong> Хүртвэр ба хуваарьтай бичиглэл (<code>a/b</code>).</li>
+            <li><strong>Script (Зэрэг, индекс):</strong> Дээд зэрэг (<code>x²</code>) болон доод индекс (<code>x₁</code>).</li>
+            <li><strong>Radical (Язгуур):</strong> Квадрат болон n-зэргийн язгуур (<code>√x</code>).</li>
+          </ul>
+        `,
+        homework: `Гэрийн даалгавар: Математикийн сурах бичгээс бутархай, зэрэг, язгуур орсон 5 томьёог MS Word дээр бичиж хадгалах.`,
+        rubric: [
+          `[Insert] → [Equation] хэрэгслийг нээж томьёоны бүс үүсгэх`,
+          `Бутархай (Fraction) болон зэрэг (Script) бүтцийг зөв оруулах`,
+          `Язгуур (Radical) дотор олон гишүүнт эсвэл зэрэг бичих`,
+          `Нийлмэл томьёог (квадрат тэгшитгэл, дундаж) алдаагүй угсрах`
+        ],
+        theoryByTier: {
+          t1: [
+            {
+              q: `MS Word програмд математик томьёо оруулахад ямар хэрэгслийг ашигладаг вэ?`,
+              options: [`Equation`, `Watermark`, `Drop Cap`],
+              correct: 0,
+              explain: `[Insert] → [Equation] нь математикийн тусгай бүтэц, тэмдэгтүүдийг оруулдаг.`
+            },
+            {
+              q: `x² гэх мэт зэрэг болон x₁ гэх мэт индекс оруулахад Equation-ийн аль бүлгийг ашиглах вэ?`,
+              options: [`Fraction`, `Script`, `Matrix`],
+              correct: 1,
+              explain: `Script бүлэгт Superscript (зэрэг) болон Subscript (индекс) загварууд байдаг.`
+            }
+          ],
+          t2: [
+            {
+              q: `Томьёоны x/2 бутархайг бичихийн тулд Equation-аас ямар товч сонгох вэ?`,
+              options: [`Fraction`, `Radical`, `Operator`],
+              correct: 0,
+              explain: `Fraction нь хүртвэр/хуваарийн босоо болон налуу загваруудыг олгодог.`
+            },
+            {
+              q: `Язгуурын тэмдэг √ дотор (a² + b²) оруулахад ямар дарааллаар бүтэц сонгох вэ?`,
+              options: [
+                `Эхлээд Radical (√), дараа нь дотор нь Script (зэрэг) оруулна`,
+                `Эхлээд зураг зурна`,
+                `Зөвхөн нийлбэр тэмдэг тавина`
+              ],
+              correct: 0,
+              explain: `Гаднах том бүтэц (Язгуур)-ийг эхлээд тавьж, доторх нүдэнд зэргүүдийг оруулна.`
+            }
+          ],
+          t3: [
+            {
+              q: `MS Word дээр томьёо оруулах гарын товчлол (Shortcut) аль нь вэ?`,
+              options: [`Alt + =`, `Ctrl + B`, `Ctrl + P`],
+              correct: 0,
+              explain: `Alt + = (тэнцүү) дарснаар шууд Equation талбар нээгддэг.`
+            },
+            {
+              q: `Бутархайн хүртвэр дотор язгуур бичихийн тулд аль бүтцийг түрүүлж тавих вэ?`,
+              options: [`Fraction эхэлж тавина, хүртвэр дээр нь Radical тавина`, `Хоёуланг нь тусдаа мөрөнд бичнэ`],
+              correct: 0,
+              explain: `Том бүтэц дотор жижиг бүтцийг үүрлүүлэх (nesting) нь цэвэр томьёо үүсгэдэг.`
+            }
+          ],
+          t4: [
+            {
+              q: `Томьёо бичихдээ энгийн «x» үсгийг гараас бичих ба Equation дотор бичих хоёр ямар ялгаатай вэ?`,
+              options: [
+                `Equation дотор хувьсагчийг математик стандартаар налуу (italic) хэлбэрт оруулж, тэмдэгтийн зайг зөв тааруулдаг`,
+                `Ямар ч ялгаагүй`,
+                `Equation дотор тоо бичиж болдоггүй`
+              ],
+              correct: 0,
+              explain: `Математик хэвлэлд хувьсагч налуу, функц болон тоо шулуун хэлбэртэй байх ёстой.`
+            },
+            {
+              q: `Display mode (мөр голлосон) ба Inline mode (өгүүлбэр дундах) хоёрын ялгаа юу вэ?`,
+              options: [
+                `Display нь томьёог тусдаа мөрөнд голлуулж том харагдуулдаг; Inline нь бичвэрийн мөр дотор багтаадаг`,
+                `Inline нь зөвхөн зураг дээр ажилладаг`
+              ],
+              correct: 0,
+              explain: `Томоохон бутархай, нийлбэр зэргийг тусдаа мөрөнд Display горимоор бичих нь уншихад эвтэйхэн.`
+            }
+          ]
+        },
+        practiceByTier: {
+          t1: {
+            title: `Зэрэг ба тойргийн талбайн томьёо угсрах`,
+            desc: `Equation Студи дээр I Суурь зорилтот томьёо болох S = πr² болон a² + b² = c² томьёог товчлуураар угсарч шалга.`,
+            steps: [
+              `«Зорилт 1: S = \\pi r^{2}» товчийг харж товчлууруудаар угсрах`,
+              `Зэрэг (^{}) болон \\pi товч ашиглах`,
+              `«Зорилттой тулгах» товч дарж зөв эсэхийг шалгах`
+            ]
+          },
+          t2: {
+            title: `Язгуур ба Пифагорын шийд бичих`,
+            desc: `II Дундаж зорилтот томьёо: c = \\sqrt{a^{2}+b^{2}} томьёог язгуур дотор зэрэг үүрлүүлэн бич.`,
+            steps: [
+              `Язгуур (\\sqrt{}) товч дарж бүтэц оруулах`,
+              `Дотор нь a^{2}+b^{2} хэсгийг бичих`,
+              `Урьдчилан харалт зөв гарсны дараа шалгах`
+            ]
+          },
+          t3: {
+            title: `Бутархай ба квадрат тэгшитгэлийн шийд`,
+            desc: `III Ахисан зорилтот томьёо: x = \\frac{-b \\pm \\sqrt{b^{2}-4ac}}{2a} томьёог угсар.`,
+            steps: [
+              `Эхлээд Бутархай (\\frac{}{}) товчийг оруулах`,
+              `Хүртвэрт -b \\pm \\sqrt{b^{2}-4ac}, хуваарьт 2a бичих`,
+              `Бүх хаалт {} тэнцүү эсэхийг нягтлах`
+            ]
+          },
+          t4: {
+            title: `Статистик дундаж ба нийлбэр (Σ) томьёо`,
+            desc: `IV Гүнзгий зорилтот томьёо: \\bar{x} = \\frac{1}{n}\\sum_{i=1}^{n} x_{i} томьёог угсарч, нэмэлтээр өөрийн 1 томьёо зохио.`,
+            steps: [
+              `\\bar{x}, бутархай, \\sum_{i=1}^{n} бүтцүүдийг дараалан угсрах`,
+              `«Зорилттой тулгах» товчоор баталгаажуулах`,
+              `Чөлөөт горимоор физик эсвэл математикийн 1 томьёо нэмж бичих`
+            ]
+          }
+        }
+      },
+      {
+        id: 'L16',
+        num: '№16',
+        shortTitle: `Зураг зурцгаая`,
+        fullTitle: `Зураг зурцгаая (Геометр дүрс ба график редактор)`,
+        unit: `Зураг боловсруулах технологи`,
+        hours: `1 цаг · Улирал 2`,
+        goal: `График редакторын үндсэн хэрэгслүүдийг (тэгш өнцөгт, гурвалжин, дугуй, шулуун, бийр, өнгө дүүргэлт) ашиглан байшин, гэр, машин зэрэг зохиомж зурж, PNG форматаар хадгална.`,
+        noteTitle: `Зургийн үндсэн хэрэгслүүд ба дүрс зохиомж`,
+        noteBody: `
+          <ul style="margin:0; padding-left:1.25rem; display:flex; flex-direction:column; gap:6px;">
+            <li><strong>Геометр дүрсүүд:</strong> Тэгш өнцөгт, Гурвалжин, Дугуй/Зууван, Шулуун ашиглан байшин, гэр, машин бүтээнэ.</li>
+            <li><strong>Давхарлаж зурах:</strong> Том суурь дүрсүүдийг (тэнгэр, уул, их бие) эхэлж, жижиг деталь (цонх, хаалга, дугуй)-ийг сүүлд зурна.</li>
+            <li><strong>Файлын өргөтгөл:</strong> <code>.png</code> (чанартай, тунгалаг дэвсгэртэй), <code>.jpg</code> (гэрэл зураг).</li>
+          </ul>
+        `,
+        homework: `Гэрийн даалгавар: График редактор дээр гурвалжин, дөрвөлжин, дугуй дүрс ашиглан өөрийн байшин эсвэл тоглоомон машины зураг зурж хадгалах.`,
+        rubric: [
+          `Хэрэгслийн самбараас дүрс, шулуун, бийр, баллуурыг зөв сонгох`,
+          `Хүрээ болон дүүргэлтийн өнгийг зохицолтой тааруулах`,
+          `Геометр дүрсүүдийг давхарлан бодит объект (байшин, гэр, машин) бүтээх`,
+          `Бүтээсэн зургаа тохирох өргөтгөлөөр (.png) хадгалах`
+        ],
+        theoryByTier: {
+          t1: [
+            {
+              q: `Байшингийн дээвэр болон монгол гэрийн тооно, унийн хэлбэрийг зурахад ямар геометр дүрс хамгийн их хэрэглэгддэг вэ?`,
+              options: [`Гурвалжин ба дугуй`, `Зөвхөн тасархай шулуун`, `Хүснэгт`],
+              correct: 0,
+              explain: `Дээвэр, уулыг гурвалжингаар, нар, дугуй, гэрийн суурийг дугуй болон зуувангаар зурдаг.`
+            },
+            {
+              q: `Зурсан зургийн илүү хэсгийг арилгахад ямар хэрэгслийг ашиглах вэ?`,
+              options: [`Eraser (Баллуур)`, `Fill Bucket (Будаг асгагч)`, `Eyedropper (Өнгө соруулагч)`],
+              correct: 0,
+              explain: `Баллуур нь зураас болон дүрсийн хэсгийг цэвэрлэнэ.`
+            }
+          ],
+          t2: [
+            {
+              q: `«Paint.NET» програмд зургийн файлыг засварлахад давхаргууд (Layers) хадгалагддаг үндсэн өргөтгөл аль нь вэ?`,
+              options: [`.pdn`, `.txt`, `.docx`],
+              correct: 0,
+              explain: `.pdn нь Paint.NET-ийн давхарга бүрийг хадгалдаг өөрийн формат юм.`
+            },
+            {
+              q: `«Хөдөө нутаг сайхан» зохиомж зурахдаа ямар дарааллаар зурвал цэвэрхэн болох вэ?`,
+              options: [
+                `Арын дэвсгэр (тэнгэр, уул) → Дунд хэсэг (гэр, мал) → Урд деталь`,
+                `Эхлээд жижиг цонхыг зураад дараа нь ханыг будна`
+              ],
+              correct: 0,
+              explain: `Арын том хэсгээс урд талын жижиг деталь руу зурах нь давхцлыг цэгцтэй болгодог.`
+            }
+          ],
+          t3: [
+            {
+              q: `Тунгалаг дэвсгэртэй (жишээ нь танилцуулга дээр давхарлаж тавих лого, малын зураг) хадгалахад аль формат хамгийн тохиромжтой вэ?`,
+              options: [`.png`, `.jpg`, `.bmp`],
+              correct: 0,
+              explain: `PNG формат нь ил тод (transparency) суваг дэмждэг бөгөөд чанараа алддаггүй.`
+            },
+            {
+              q: `Олон давтагдах элемент (жишээ нь хашааны банз, хээ) зурахад ямар аргаар цаг хэмнэх вэ?`,
+              options: [
+                `Нэг дүрсийг цэвэр зураад хуулж (Copy/Paste) байрлуулах`,
+                `Тус бүрийг гараар өөр хэмжээтэй зурах`
+              ],
+              correct: 0,
+              explain: `Сурах бичгийн 2.2-т зааснаар давтамжтай дүрсийг хувилах нь цаг хугацаа хэмнэдэг.`
+            }
+          ],
+          t4: [
+            {
+              q: `Растр зураг (.jpg/.png) болон Вектор зураг (.svg) хоёрын гол ялгаа юу вэ?`,
+              options: [
+                `Растр нь пикселээс тогтох тул томруулахад бүрсийдэг; Вектор нь математик тэгшитгэлээр зурагдах тул томруулахад чанар алддаггүй`,
+                `Растр зураг өнгөгүй байдаг`,
+                `Вектор зургийг дэлгэцэд харуулах боломжгүй`
+              ],
+              correct: 0,
+              explain: `Вектор дүрс нь ямар ч хэмжээнд ирмэг нь хурц хэвээр байдаг.`
+            },
+            {
+              q: `Зургийн файлыг өргөтгөлгүй хадгалбал ямар эрсдэл гарах вэ?`,
+              options: [
+                `Компьютер файлын төрлийг танихгүй, зураг нээгдэхгүй байх тохиолдол гарна`,
+                `Өнгө нь автоматаар хар цагаан болно`
+              ],
+              correct: 0,
+              explain: `Сурах бичигт онцолсноор өргөтгөлийг (.png, .jpeg) заавал зөв үлдээх шаардлагатай.`
+            }
+          ]
+        },
+        practiceByTier: {
+          t1: {
+            title: `Суурь геометр дүрсээр байшин зурах`,
+            desc: `Mini Paint Studio дээр Тэгш өнцөгт, Гурвалжин, Дугуй хэрэгслүүдийг ашиглан ханатай, гурвалжин дээвэртэй энгийн байшин ба нар зур.`,
+            steps: [
+              `«Тэгш өнцөгт» хэрэгслээр байшингийн их бие ба хаалгыг зурах`,
+              `«Гурвалжин» хэрэгслээр улаан эсвэл цэнхэр дээвэр тавих`,
+              `«Дугуй» хэрэгслээр шар нар нэмэх`
+            ]
+          },
+          t2: {
+            title: `Монгол гэр ба байгалийн энгийн зохиомж`,
+            desc: `Бэлэн өнгө ба геометр дүрсүүдийг хослуулан ногоон тал, уулс, цагаан монгол гэр зур.`,
+            steps: [
+              `Арын дэвсгэрт гурвалжин хэлбэртэй уулс зурах`,
+              `Тэгш өнцөгт + хавтгай гурвалжин + хаалга ашиглан монгол гэр бүтээх`,
+              `Шулуун ба бийрээр утаа, үүл нэмэх`
+            ]
+          },
+          t3: {
+            title: `Тоглоомон машин зохиомжлох (Дасгал 6)`,
+            desc: `Сурах бичгийн Дасгал 6-ийн дагуу тэгш өнцөгт, дугуй, шулуун дүрс ашиглан тоглоомон машины загвар зурж өнгийн зохицол гарга.`,
+            steps: [
+              `Машины их бие ба бүхээгийг 2 өөр хэмжээтэй тэгш өнцөгтөөр зурах`,
+              `Дугуй хэрэгслээр 2 ижил хэмжээтэй дугуй (обудын хамт) зурах`,
+              `Цонх, гэрэл, зам нэмээд «PNG татах» товчоор хадгалах`
+            ]
+          },
+          t4: {
+            title: `«Хөдөө нутаг сайхан» уран сайхны цогц зохиомж`,
+            desc: `Олон дүрс, давтамж (хашаа эсвэл уулс), өнгийн ялгарал ашиглан цогц зураг бүтээж татаж ав.`,
+            steps: [
+              `«Загвар ноорог тавих» товч эсвэл тэгээс эхлэн гэр, уул, нар, зам зохиомжлох`,
+              `Ижил өндөртэй давтамжит дүрс (мод эсвэл хашаа) оруулах`,
+              `Зургаа PNG форматаар татаж аваад шалгах`
+            ]
+          }
+        }
+      }
+    ];
+
+    // =========================================================================
+    // APPLICATION STATE & PERSISTENCE (notebookAppApi)
+    // =========================================================================
+    let appState = {
+      activeLessonId: 'L10',
+      activeTier: 't1',
+      theoryAnswers: {},       // key: `${lessonId}_${tier}_${qIdx}` -> selectedOptionIdx
+      theoryChecked: {},       // key: `${lessonId}_${tier}_${qIdx}` -> boolean
+      practiceChecklists: {},  // key: `${lessonId}_${tier}_${stepIdx}` -> boolean
+      selfAssessments: {},     // key: `${lessonId}_${rubricIdx}` -> 'good' | 'mid' | 'low'
+      reflections: {},         // key: lessonId -> string
+      completedLessons: [],    // array of lessonId
+      // Practicum-specific persisted parameters (no binary images!)
+      lab10: { scenario: 'sign', inputVal: -5, step: 0, customRule: '' },
+      lab11: { scenario: 'rect', a: 8, b: 5, chairs: [12, 15, 14, 18, 10, 16, 15, 14, 19, 17], price: 15000, qty: 4 },
+      lab12: {
+        side: 'outer',
+        orientation: 'landscape',
+        cols: 3,
+        gapMm: 10,
+        panels: {
+          p5: `ЗӨВЛӨМЖ:\n- Мод тарих\n- Утаагүй зуух\n- Нийтийн тээвэр`,
+          p6: `БЭЛТГЭСЭН:\n8-р ангийн сурагч\n2026 он`,
+          p1: `АГААРЫН БОХИРДОЛ\nба бидний эрүүл мэнд\n\nНугалмал танилцуулга`,
+          p2: `1. ШАЛТГААН:\nТүүхий нүүрс, автомашины утаа, тоосжилт нь агаарын чанарыг бууруулдаг.`,
+          p3: `2. НӨЛӨӨЛӨЛ:\nАмьсгалын зам болон зүрх судасны эрүүл мэндэд сөргөөр нөлөөлнө.`,
+          p4: `3. ШИЙДЭЛ:\nГэр хорооллыг дахин төлөвлөх, нарны эрчим хүч ашиглах.`
+        }
+      },
+      lab13: {
+        preset: 'academic',
+        spacing: '1.5',
+        saveType: 'dotx',
+        fileName: 'agaariin_bokhirdol',
+        savedTemplates: [],
+        blocks: [
+          { text: `Агаарын бохирдол ба эрүүл мэнд`, style: 'h1' },
+          { text: `1. Оршил хэсэг`, style: 'h2' },
+          { text: `Хот суурин газрын агаарын чанарыг сайжруулах нь эрүүл мэндийг хамгаалах чухал алхам юм.`, style: 'normal' },
+          { text: `Цэвэр агаар бол эрүүл амьдралын үндэс мөн.`, style: 'quote' }
+        ]
+      },
+      lab14: {
+        coverStyle: 'band',
+        title: `Байгаль эх дэлхийгээ хайрлая`,
+        author: `8а анги · Төслийн баг`,
+        watermark: `8-Р АНГИ · НООРОГ`,
+        wmSemi: true,
+        borderStyle: 'double',
+        pageBg: 'paper',
+        showSmartArt: true
+      },
+      lab15: {
+        targetIdx: 0,
+        latex: `S = \\pi r^{2}`
+      },
+      lab16: {
+        tool: 'rect',
+        colorKey: 'blue',
+        fillShapes: true,
+        shapes: [] // array of { tool, x1, y1, x2, y2, colorKey, fill, points? }
+      }
+    };
+
+    let saveTimerId = null;
+    let timerInterval = null;
+    let timerState = {
+      phase: 'theory', // 'theory' (300s) | 'practice' (900s)
+      remaining: 300,
+      total: 300,
+      running: false
+    };
+
+    // =========================================================================
+    // PERSISTENCE HELPERS (NO localStorage)
+    // =========================================================================
+    function setSaveStatus(text) {
+      const el = document.getElementById('save-status-text');
+      if (el) el.textContent = text;
+    }
+
+    function scheduleSave() {
+      setSaveStatus(`Хадгалж байна…`);
+      if (saveTimerId) clearTimeout(saveTimerId);
+      saveTimerId = setTimeout(async function() {
+        try {
+          if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+            await window.notebookAppApi.setAppState(appState);
+          }
+          setSaveStatus(`Хадгалагдлаа`);
+        } catch (err) {
+          setSaveStatus(`Түр хадгалалт бэлэн`);
+        }
+      }, 220);
+    }
+
+    // =========================================================================
+    // TIMER LOGIC (5m Theory + 15m Practice)
+    // =========================================================================
+    function renderTimer() {
+      const display = document.getElementById('timer-display');
+      const badge = document.getElementById('timer-phase-badge');
+      const bar = document.getElementById('timer-bar');
+      const btn = document.getElementById('timer-toggle-btn');
+      if (!display || !badge || !bar || !btn) return;
+
+      const mins = Math.floor(timerState.remaining / 60);
+      const secs = timerState.remaining % 60;
+      display.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      badge.textContent = timerState.phase === 'theory'
+        ? `5 мин · Онолын дасгал`
+        : `15 мин · Компьютер практик`;
+      const pct = timerState.total > 0 ? Math.max(0, Math.min(100, (timerState.remaining / timerState.total) * 100)) : 0;
+      bar.style.width = `${pct}%`;
+      btn.textContent = timerState.running ? `Түр зогсоох` : (timerState.remaining === 0 ? `Дууссан` : `Эхлүүлэх`);
+    }
+
+    function toggleTimer() {
+      if (timerState.running) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        timerState.running = false;
+      } else {
+        if (timerState.remaining <= 0) {
+          timerState.remaining = timerState.total;
+        }
+        timerState.running = true;
+        timerInterval = setInterval(function() {
+          if (timerState.remaining > 0) {
+            timerState.remaining -= 1;
+            renderTimer();
+          } else {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            timerState.running = false;
+            if (timerState.phase === 'theory') {
+              // Automatically transition to 15-min practice phase when 5-min theory finishes
+              switchTimerPhase('practice');
+            } else {
+              renderTimer();
+            }
+          }
+        }, 1000);
+      }
+      renderTimer();
+    }
+
+    function startTimerIfPaused() {
+      if (!timerState.running) toggleTimer();
+    }
+
+    function switchTimerPhase(phase) {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      timerState.running = false;
+      timerState.phase = phase;
+      timerState.total = phase === 'theory' ? 300 : 900;
+      timerState.remaining = timerState.total;
+      renderTimer();
+    }
+
+    function resetTimer() {
+      switchTimerPhase(timerState.phase);
+    }
+
+    // =========================================================================
+    // LESSON & TIER NAVIGATION
+    // =========================================================================
+    function getLesson(id) {
+      return LESSONS.find(function(l) { return l.id === id; }) || LESSONS[0];
+    }
+
+    function getTier(id) {
+      return TIERS.find(function(t) { return t.id === id; }) || TIERS[0];
+    }
+
+    function selectLesson(lessonId) {
+      appState.activeLessonId = lessonId;
+      renderAll();
+      scheduleSave();
+    }
+
+    function selectTier(tierId) {
+      appState.activeTier = tierId;
+      renderAll();
+      scheduleSave();
+    }
+
+    // =========================================================================
+    // KPI UPDATES & REPORT EXPORT
+    // =========================================================================
+    function updateKpis() {
+      const kpiComp = document.getElementById('kpi-completed');
+      const kpiTheory = document.getElementById('kpi-theory-score');
+      const kpiPractice = document.getElementById('kpi-practice-steps');
+
+      if (kpiComp) kpiComp.textContent = `${appState.completedLessons.length} / ${LESSONS.length}`;
+
+      let correctCount = 0;
+      let totalAnswered = 0;
+      LESSONS.forEach(function(l) {
+        TIERS.forEach(function(t) {
+          const qs = l.theoryByTier[t.id] || [];
+          qs.forEach(function(q, idx) {
+            const key = `${l.id}_${t.id}_${idx}`;
+            if (appState.theoryChecked[key]) {
+              totalAnswered += 1;
+              if (appState.theoryAnswers[key] === q.correct) correctCount += 1;
+            }
+          });
+        });
+      });
+      if (kpiTheory) kpiTheory.textContent = `${correctCount} / ${Math.max(totalAnswered, 14)}`;
+
+      let checkedSteps = 0;
+      let totalSteps = 0;
+      LESSONS.forEach(function(l) {
+        const p = l.practiceByTier[appState.activeTier];
+        if (p && p.steps) {
+          p.steps.forEach(function(_, idx) {
+            totalSteps += 1;
+            if (appState.practiceChecklists[`${l.id}_${appState.activeTier}_${idx}`]) checkedSteps += 1;
+          });
+        }
+      });
+      const pct = totalSteps > 0 ? Math.round((checkedSteps / totalSteps) * 100) : 0;
+      if (kpiPractice) kpiPractice.textContent = `${pct}%`;
+    }
+
+    function exportSummaryReport() {
+      const lines = [
+        `8-Р АНГИ · МЭДЭЭЛЛИЙН ТЕХНОЛОГИ — 2-Р УЛИРАЛ (№10–16)`,
+        `Сурагчийн гүйцэтгэлийн тайлан`,
+        `==================================================`,
+        `Дууссан хичээл: ${appState.completedLessons.length} / ${LESSONS.length}`,
+        `Идэвхтэй түвшин: ${getTier(appState.activeTier).roman} ${getTier(appState.activeTier).name}`,
+        ``
+      ];
+
+      LESSONS.forEach(function(l) {
+        const done = appState.completedLessons.includes(l.id) ? `ТИЙМ` : `ХИЙГДЭЖ БУЙ`;
+        const refl = appState.reflections[l.id] ? appState.reflections[l.id] : `Тэмдэглэлгүй`;
+        lines.push(`${l.num} ${l.fullTitle} — Төлөв: ${done}`);
+        lines.push(`   Дүгнэлт: ${refl}`);
+      });
+
+      const content = lines.join('\n');
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+        window.notebookAppApi.triggerFileDownload({
+          content: content,
+          contentType: 'text/plain',
+          encoding: 'UTF-8',
+          filename: 'medeelel_zui_8_uliral2_tailan.txt'
+        });
+      }
+      setSaveStatus(`Тайлан татагдлаа`);
+    }
+
+    function handleResetAll(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.textContent = `Баталгаажуулах уу?`;
+        setTimeout(function() {
+          if (btn && btn.dataset.armed === 'true') {
+            btn.dataset.armed = 'false';
+            btn.textContent = `Явц цэвэрлэх`;
+          }
+        }, 3500);
+        return;
+      }
+      btn.dataset.armed = 'false';
+      btn.textContent = `Явц цэвэрлэх`;
+      appState.theoryAnswers = {};
+      appState.theoryChecked = {};
+      appState.practiceChecklists = {};
+      appState.selfAssessments = {};
+      appState.reflections = {};
+      appState.completedLessons = [];
+      appState.lab16.shapes = [];
+      renderAll();
+      scheduleSave();
+    }
+
+    // =========================================================================
+    // RENDER NAVIGATOR, BANNER, TIERS, THEORY, CHECKLIST, SELF-ASSESSMENT
+    // =========================================================================
+    function renderLessonNav() {
+      const grid = document.getElementById('lesson-nav-grid');
+      if (!grid) return;
+      grid.innerHTML = LESSONS.map(function(l) {
+        const isActive = l.id === appState.activeLessonId;
+        const isDone = appState.completedLessons.includes(l.id);
+        return `
+          <button type="button" class="lesson-tab ${isActive ? 'is-active' : ''}" onclick="selectLesson('${l.id}')">
+            <div class="lesson-tab-top">
+              <span class="lesson-num">${l.num}</span>
+              ${isDone ? `<span class="lesson-done-pill">Дууссан</span>` : ``}
+            </div>
+            <span class="lesson-tab-title">${l.shortTitle}</span>
+            <span class="lesson-tab-unit">${l.unit}</span>
+          </button>
+        `;
+      }).join('');
+
+      const activePill = document.getElementById('active-lesson-pill');
+      const lesson = getLesson(appState.activeLessonId);
+      if (activePill) activePill.textContent = `Идэвхтэй: ${lesson.num} ${lesson.shortTitle}`;
+    }
+
+    function renderLessonBanner() {
+      const lesson = getLesson(appState.activeLessonId);
+      const tagsEl = document.getElementById('lesson-meta-tags');
+      const headingEl = document.getElementById('lesson-heading');
+      const goalEl = document.getElementById('lesson-goal');
+
+      if (tagsEl) {
+        tagsEl.innerHTML = `
+          <span class="tag tag-blue">${lesson.num} ээлжит хичээл</span>
+          <span class="tag tag-yellow">${lesson.unit}</span>
+          <span class="tag">${lesson.hours}</span>
+        `;
+      }
+      if (headingEl) headingEl.textContent = lesson.fullTitle;
+      if (goalEl) goalEl.textContent = lesson.goal;
+    }
+
+    function renderTiers() {
+      const grid = document.getElementById('tier-grid');
+      const lesson = getLesson(appState.activeLessonId);
+      if (!grid) return;
+      grid.innerHTML = TIERS.map(function(t) {
+        const active = t.id === appState.activeTier;
+        const practice = lesson.practiceByTier[t.id];
+        return `
+          <button type="button" class="tier-card ${active ? 'is-active' : ''}" onclick="selectTier('${t.id}')">
+            <div class="tier-header">
+              <span class="tier-roman">${t.roman}</span>
+              <span class="tier-name">${t.name} түвшин</span>
+            </div>
+            <span class="tier-desc">${t.desc}</span>
+            <span style="font-size:0.75rem; font-weight:700; margin-top:auto; padding-top:var(--space-xs); border-top:1px solid var(--outline-variant);">
+              Практик: ${practice.title}
+            </span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectTheoryOption(qIdx, optIdx) {
+      const key = `${appState.activeLessonId}_${appState.activeTier}_${qIdx}`;
+      appState.theoryAnswers[key] = optIdx;
+      renderTheory();
+      scheduleSave();
+    }
+
+    function checkTheoryQuestion(qIdx) {
+      const key = `${appState.activeLessonId}_${appState.activeTier}_${qIdx}`;
+      if (appState.theoryAnswers[key] === undefined) return;
+      appState.theoryChecked[key] = true;
+      renderTheory();
+      updateKpis();
+      scheduleSave();
+    }
+
+    function renderTheory() {
+      const lesson = getLesson(appState.activeLessonId);
+      const tier = getTier(appState.activeTier);
+      const labelEl = document.getElementById('theory-tier-label');
+      const noteTitle = document.getElementById('theory-note-title');
+      const noteBody = document.getElementById('theory-note-body');
+      const container = document.getElementById('theory-questions-container');
+
+      if (labelEl) labelEl.textContent = `${tier.roman} ${tier.name}`;
+      if (noteTitle) noteTitle.textContent = lesson.noteTitle;
+      if (noteBody) noteBody.innerHTML = lesson.noteBody;
+      if (!container) return;
+
+      const qs = lesson.theoryByTier[tier.id] || [];
+      const letters = ['А', 'Б', 'В', 'Г'];
+
+      container.innerHTML = qs.map(function(item, qIdx) {
+        const key = `${lesson.id}_${tier.id}_${qIdx}`;
+        const picked = appState.theoryAnswers[key];
+        const checked = Boolean(appState.theoryChecked[key]);
+        const isRight = checked && picked === item.correct;
+
+        const optionsHtml = item.options.map(function(opt, oIdx) {
+          let cls = 'option-btn';
+          if (checked) {
+            if (oIdx === item.correct) cls += ' is-correct';
+            else if (oIdx === picked) cls += ' is-wrong';
+          } else if (picked === oIdx) {
+            cls += ' is-selected';
+          }
+          return `
+            <button type="button" class="${cls}" onclick="selectTheoryOption(${qIdx}, ${oIdx})">
+              <span class="option-letter">${letters[oIdx] || oIdx + 1}</span>
+              <span>${opt}</span>
+            </button>
+          `;
+        }).join('');
+
+        return `
+          <div class="question-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-sm);">
+              <span class="tag">${tier.roman} түвшин · Асуулт ${qIdx + 1}</span>
+              ${checked ? `<span class="tag ${isRight ? 'tag-yellow' : ''}">${isRight ? 'Зөв хариуллаа' : 'Дахин хянаарай'}</span>` : ``}
+            </div>
+            <div style="font-weight:700; font-size:1rem;">${item.q}</div>
+            <div class="option-list">${optionsHtml}</div>
+            <div style="display:flex; align-items:center; gap:var(--space-sm); flex-wrap:wrap;">
+              <button type="button" class="btn btn-blue btn-sm" ${picked === undefined ? 'disabled' : ''} onclick="checkTheoryQuestion(${qIdx})">
+                Хариуг шалгах
+              </button>
+              ${picked === undefined ? `<span style="font-size:0.8125rem; color:var(--on-surface-variant);">Сонголтоос нэгийг дарна уу.</span>` : ``}
+            </div>
+            ${checked ? `
+              <div class="feedback-panel ${isRight ? 'is-good' : 'is-bad'}">
+                <strong>${isRight ? 'Зөв!' : 'Тайлбар:'}</strong> ${item.explain}
+              </div>
+            ` : ``}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function togglePracticeStep(stepIdx) {
+      const key = `${appState.activeLessonId}_${appState.activeTier}_${stepIdx}`;
+      appState.practiceChecklists[key] = !appState.practiceChecklists[key];
+      renderPracticeIntro();
+      updateKpis();
+      scheduleSave();
+    }
+
+    function renderPracticeIntro() {
+      const lesson = getLesson(appState.activeLessonId);
+      const tier = getTier(appState.activeTier);
+      const p = lesson.practiceByTier[tier.id];
+
+      const l1 = document.getElementById('practice-tier-label');
+      const b1 = document.getElementById('practice-tier-badge');
+      const t1 = document.getElementById('practice-task-title');
+      const d1 = document.getElementById('practice-task-desc');
+      const list = document.getElementById('practice-checklist');
+      const hw = document.getElementById('practice-homework-note');
+
+      if (l1) l1.textContent = `${tier.roman} ${tier.name}`;
+      if (b1) b1.textContent = `${tier.roman} ${tier.name} түвшний даалгавар`;
+      if (t1) t1.textContent = p.title;
+      if (d1) d1.textContent = p.desc;
+      if (hw) hw.textContent = lesson.homework;
+
+      if (list) {
+        list.innerHTML = p.steps.map(function(step, idx) {
+          const key = `${lesson.id}_${tier.id}_${idx}`;
+          const checked = Boolean(appState.practiceChecklists[key]);
+          return `
+            <label class="checklist-item ${checked ? 'is-checked' : ''}">
+              <input type="checkbox" ${checked ? 'checked' : ''} onchange="togglePracticeStep(${idx})">
+              <span style="font-size:0.9rem;">${step}</span>
+            </label>
+          `;
+        }).join('');
+      }
+    }
+
+    // =========================================================================
+    // SELF-ASSESSMENT RUBRIC
+    // =========================================================================
+    function pickRubric(rIdx, val) {
+      const key = `${appState.activeLessonId}_${rIdx}`;
+      appState.selfAssessments[key] = val;
+      renderSelfAssessment();
+      scheduleSave();
+    }
+
+    function saveReflection(val) {
+      appState.reflections[appState.activeLessonId] = val;
+      scheduleSave();
+    }
+
+    function toggleLessonComplete() {
+      const id = appState.activeLessonId;
+      const idx = appState.completedLessons.indexOf(id);
+      if (idx >= 0) appState.completedLessons.splice(idx, 1);
+      else appState.completedLessons.push(id);
+      renderLessonNav();
+      renderSelfAssessment();
+      updateKpis();
+      scheduleSave();
+    }
+
+    function renderSelfAssessment() {
+      const lesson = getLesson(appState.activeLessonId);
+      const rows = document.getElementById('self-assessment-rows');
+      const refl = document.getElementById('reflection-input');
+      const btn = document.getElementById('complete-lesson-btn');
+
+      if (rows) {
+        rows.innerHTML = lesson.rubric.map(function(crit, idx) {
+          const picked = appState.selfAssessments[`${lesson.id}_${idx}`];
+          return `
+            <div class="rubric-row">
+              <div style="font-weight:600; font-size:0.9375rem;">${idx + 1}. ${crit}</div>
+              <button type="button" class="rubric-choice ${picked === 'good' ? 'is-picked-good' : ''}" onclick="pickRubric(${idx}, 'good')">Сайн хийсэн</button>
+              <button type="button" class="rubric-choice ${picked === 'mid' ? 'is-picked-mid' : ''}" onclick="pickRubric(${idx}, 'mid')">Дунд зэрэг</button>
+              <button type="button" class="rubric-choice ${picked === 'low' ? 'is-picked-low' : ''}" onclick="pickRubric(${idx}, 'low')">Дахин давтах</button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      if (refl) {
+        refl.value = appState.reflections[lesson.id] || '';
+      }
+      if (btn) {
+        const done = appState.completedLessons.includes(lesson.id);
+        btn.textContent = done ? `Дууссан (Цуцлах)` : `Хичээлийг дууссанаар тэмдэглэх`;
+        btn.className = done ? `btn btn-blue` : `btn btn-primary`;
+      }
+    }
+
+    // =========================================================================
+    // INTERACTIVE LABS FOR LESSONS 10-16
+    // =========================================================================
+    function renderInteractiveLab() {
+      const dynHost = document.getElementById('lab-dynamic-host');
+      const p15 = document.getElementById('lab-panel-L15');
+      const p16 = document.getElementById('lab-panel-L16');
+      if (!dynHost || !p15 || !p16) return;
+
+      const id = appState.activeLessonId;
+      dynHost.hidden = (id === 'L15' || id === 'L16');
+      p15.hidden = (id !== 'L15');
+      p16.hidden = (id !== 'L16');
+
+      if (id === 'L10') renderLab10(dynHost);
+      else if (id === 'L11') renderLab11(dynHost);
+      else if (id === 'L12') renderLab12(dynHost);
+      else if (id === 'L13') renderLab13(dynHost);
+      else if (id === 'L14') renderLab14(dynHost);
+      else if (id === 'L15') renderLab15();
+      else if (id === 'L16') renderLab16();
+    }
+
+    // --- LAB 10: BRANCHING ALGORITHM FLOWCHART SIMULATOR ---
+    function setLab10Scenario(val) {
+      appState.lab10.scenario = val;
+      appState.lab10.step = 0;
+      if (val === 'sign') appState.lab10.inputVal = -5;
+      else if (val === 'parity') appState.lab10.inputVal = 14;
+      else if (val === 'score') appState.lab10.inputVal = 60;
+      else appState.lab10.inputVal = 5;
+      renderInteractiveLab();
+      scheduleSave();
+    }
+
+    function setLab10Input(val) {
+      appState.lab10.inputVal = Number(val);
+      appState.lab10.step = 0;
+      renderInteractiveLab();
+      scheduleSave();
+    }
+
+    function stepLab10() {
+      appState.lab10.step = (appState.lab10.step + 1) % 4;
+      renderInteractiveLab();
+      scheduleSave();
+    }
+
+    function saveLab10Custom(val) {
+      appState.lab10.customRule = val;
+      scheduleSave();
+    }
+
+    function renderLab10(lab) {
+      const st = appState.lab10;
+      const x = isNaN(st.inputVal) ? 0 : st.inputVal;
+      let condText = ``, yesText = ``, noText = ``, isYes = false, extraDesc = ``;
+
+      if (st.scenario === 'sign') {
+        condText = `X >= 0 уу?`;
+        isYes = x >= 0;
+        yesText = x === 0 ? `Тэг (0)` : `Эерэг тоо`;
+        noText = `Сөрөг тоо`;
+        extraDesc = `Хэрэв X = ${x} бол ${x} >= 0 нь ${isYes ? 'ҮНЭН (Тийм)' : 'ХУДАЛ (Үгүй)'}.`;
+      } else if (st.scenario === 'parity') {
+        condText = `N % 2 == 0 уу?`;
+        isYes = Math.abs(x % 2) === 0;
+        yesText = `Тэгш тоо`;
+        noText = `Сондгой тоо`;
+        extraDesc = `${x}-ийг 2-т хуваахад үлдэгдэл ${Math.abs(x % 2)} тул ${isYes ? 'Тэгш' : 'Сондгой'}.`;
+      } else if (st.scenario === 'score') {
+        condText = `Оноо >= 60 уу?`;
+        isYes = x >= 60;
+        yesText = `Тэнцсэн`;
+        noText = `Дахин бэлдэх`;
+        extraDesc = `Оноо ${x} >= 60 нөхцөл ${isYes ? 'биеллээ' : 'биелсэнгүй'}.`;
+      } else {
+        condText = `T < 0°C эсэх?`;
+        isYes = x < 0;
+        yesText = `Хүйтэн (Дулаан хувцасла)`;
+        noText = x >= 20 ? `Дулаан (+20°C их)` : `Сэрүүхэн (0..19°C)`;
+        extraDesc = `Давхар салаалалт: Эхлээд T < 0 шалгана; үгүй бол T >= 20 эсэхийг дахин шалгана.`;
+      }
+
+      const activeStep = st.step; // 0: start/input, 1: diamond, 2: branch, 3: end
+      const fillStart = activeStep === 0 ? 'var(--primary-container)' : 'var(--surface-paper)';
+      const fillCond = activeStep === 1 ? 'var(--primary-container)' : 'var(--surface-paper)';
+      const fillYes = activeStep === 2 && isYes ? 'var(--positive-container)' : 'var(--surface-paper)';
+      const fillNo = activeStep === 2 && !isYes ? 'var(--primary-container)' : 'var(--surface-paper)';
+      const fillEnd = activeStep === 3 ? 'var(--primary-container)' : 'var(--surface-paper)';
+
+      lab.innerHTML = `
+        <div class="lab-toolbar">
+          <div class="field-group">
+            <label class="field-label" for="lab10-scenario">Бодлого сонгох</label>
+            <select id="lab10-scenario" class="field-select" onchange="setLab10Scenario(this.value)">
+              <option value="sign" ${st.scenario === 'sign' ? 'selected' : ''}>1. Тоо эерэг эсвэл сөрөг</option>
+              <option value="parity" ${st.scenario === 'parity' ? 'selected' : ''}>2. Тэгш эсвэл сондгой</option>
+              <option value="score" ${st.scenario === 'score' ? 'selected' : ''}>3. Шалгалтын оноо (60+)</option>
+              <option value="temp" ${st.scenario === 'temp' ? 'selected' : ''}>4. Агаарын температур (Давхар)</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="lab10-input">Оролтын утга</label>
+            <input id="lab10-input" type="number" class="field-input" style="width:110px;" value="${x}" oninput="setLab10Input(this.value)">
+          </div>
+          <button type="button" class="btn btn-primary" onclick="stepLab10()">Алхам ажиллуулах (${activeStep + 1}/4)</button>
+        </div>
+
+        <div class="flow-stage">
+          <div class="flow-svg-wrap">
+            <svg viewBox="0 0 360 310" width="100%" height="300" role="img" aria-label="Салаалсан алгоритмын блок схем">
+              <!-- Start -->
+              <rect x="115" y="8" width="130" height="32" rx="16" fill="${fillStart}" stroke="var(--outline)" stroke-width="2.5"/>
+              <text x="180" y="29" text-anchor="middle" font-size="12" font-weight="700" fill="var(--on-surface)">ЭХЛЭЛ · Утга = ${x}</text>
+              <line x1="180" y1="40" x2="180" y2="62" stroke="var(--outline)" stroke-width="2"/>
+
+              <!-- Diamond Condition -->
+              <polygon points="180,62 270,104 180,146 90,104" fill="${fillCond}" stroke="var(--outline)" stroke-width="2.5"/>
+              <text x="180" y="108" text-anchor="middle" font-size="12" font-weight="800" fill="var(--on-surface)">${condText}</text>
+
+              <!-- Left Branch (Yes) -->
+              <polyline points="90,104 56,104 56,170" fill="none" stroke="${isYes && activeStep >= 2 ? 'var(--tertiary)' : 'var(--outline)'}" stroke-width="${isYes && activeStep >= 2 ? '3.5' : '2'}"/>
+              <text x="48" y="96" font-size="11" font-weight="700" fill="var(--on-surface)">Тийм</text>
+              <rect x="6" y="170" width="138" height="44" fill="${fillYes}" stroke="var(--outline)" stroke-width="2.5"/>
+              <text x="75" y="196" text-anchor="middle" font-size="11" font-weight="700" fill="var(--on-surface)">${yesText}</text>
+
+              <!-- Right Branch (No) -->
+              <polyline points="270,104 304,104 304,170" fill="none" stroke="${!isYes && activeStep >= 2 ? 'var(--tertiary)' : 'var(--outline)'}" stroke-width="${!isYes && activeStep >= 2 ? '3.5' : '2'}"/>
+              <text x="278" y="96" font-size="11" font-weight="700" fill="var(--on-surface)">Үгүй</text>
+              <rect x="214" y="170" width="140" height="44" fill="${fillNo}" stroke="var(--outline)" stroke-width="2.5"/>
+              <text x="284" y="196" text-anchor="middle" font-size="11" font-weight="700" fill="var(--on-surface)">${noText}</text>
+
+              <!-- Merge to End -->
+              <polyline points="75,214 75,244 180,244 180,262" fill="none" stroke="var(--outline)" stroke-width="2"/>
+              <polyline points="284,214 284,244 180,244" fill="none" stroke="var(--outline)" stroke-width="2"/>
+              <rect x="120" y="262" width="120" height="32" rx="16" fill="${fillEnd}" stroke="var(--outline)" stroke-width="2.5"/>
+              <text x="180" y="283" text-anchor="middle" font-size="12" font-weight="700" fill="var(--on-surface)">ТӨГСГӨЛ</text>
+            </svg>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:var(--space-md);">
+            <div class="feedback-panel ${isYes ? 'is-good' : ''}">
+              <div class="kpi-name">ГҮЙЦЭТГЭЛИЙН МӨРДӨЛТ</div>
+              <div style="font-weight:700; margin-top:4px;">${extraDesc}</div>
+              <div style="margin-top:6px; font-size:0.875rem;">Эцсийн гаралт: <strong>${isYes ? yesText : noText}</strong></div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="lab10-custom">Миний салаалсан бодлого (IV түвшин ба тэмдэглэл):</label>
+              <textarea id="lab10-custom" class="field-textarea" oninput="saveLab10Custom(this.value)" placeholder="Жишээ: Хэрэв гэрлэн дохио Ногоон бол Зам хөндлөн гар, үгүй бол Хүлээ...">${st.customRule || ''}</textarea>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- LAB 11: ALGORITHM TRACE TABLE & PROBLEM SOLVER ---
+    function setLab11Scenario(val) {
+      appState.lab11.scenario = val;
+      renderInteractiveLab();
+      scheduleSave();
+    }
+
+    function updateLab11Param(key, val) {
+      appState.lab11[key] = Number(val);
+      renderInteractiveLab();
+      scheduleSave();
+    }
+
+    function updateLab11Chair(idx, val) {
+      appState.lab11.chairs[idx] = Math.max(0, Number(val));
+      renderInteractiveLab();
+      scheduleSave();
+    }
+
+    function renderLab11(lab) {
+      const st = appState.lab11;
+      let inputsHtml = ``;
+      let traceRows = [];
+      let summaryText = ``;
+
+      if (st.scenario === 'rect') {
+        const S = st.a * st.b;
+        const P = 2 * (st.a + st.b);
+        inputsHtml = `
+          <div class="field-group">
+            <label class="field-label" for="l11-a">Урт (a)</label>
+            <input id="l11-a" type="number" class="field-input" style="width:90px;" value="${st.a}" oninput="updateLab11Param('a', this.value)">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="l11-b">Өргөн (b)</label>
+            <input id="l11-b" type="number" class="field-input" style="width:90px;" value="${st.b}" oninput="updateLab11Param('b', this.value)">
+          </div>
+        `;
+        traceRows = [
+          [`1`, `Оролт: a = ${st.a}, b = ${st.b}`, `${st.a}, ${st.b}`],
+          [`2`, `Талбай: S = a * b`, `${S}`],
+          [`3`, `Периметр: P = 2 * (a + b)`, `${P}`],
+          [`4`, `Гаралт хэвлэх`, `S=${S}, P=${P}`]
+        ];
+        summaryText = `Талбай S = ${S}, Периметр P = ${P}`;
+      } else if (st.scenario === 'pyth') {
+        const cSq = st.a * st.a + st.b * st.b;
+        const c = Math.sqrt(cSq).toFixed(2);
+        inputsHtml = `
+          <div class="field-group">
+            <label class="field-label" for="l11-a">Катет (a)</label>
+            <input id="l11-a" type="number" class="field-input" style="width:90px;" value="${st.a}" oninput="updateLab11Param('a', this.value)">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="l11-b">Катет (b)</label>
+            <input id="l11-b" type="number" class="field-input" style="width:90px;" value="${st.b}" oninput="updateLab11Param('b', this.value)">
+          </div>
+        `;
+        traceRows = [
+          [`1`, `Оролт: a = ${st.a}, b = ${st.b}`, `${st.a}, ${st.b}`],
+          [`2`, `Квадратуудын нийлбэр: a² + b²`, `${cSq}`],
+          [`3`, `Язгуур: c = √(${cSq})`, `${c}`]
+        ];
+        summaryText = `Гипотенуз c = ${c}`;
+      } else if (st.scenario === 'chairs') {
+        const sum = st.chairs.reduce(function(acc, v) { return acc + v; }, 0);
+        const avg = (sum / 10).toFixed(1);
+        const maxC = Math.max.apply(null, st.chairs);
+        const minC = Math.min.apply(null, st.chairs);
+        inputsHtml = `
+          <div style="display:flex; flex-wrap:wrap; gap:6px; width:100%;">
+            ${st.chairs.map(function(v, i) {
+              return `
+                <div class="field-group">
+                  <label class="field-label" for="ch-${i}" style="font-size:0.75rem;">Өдөр ${i + 1}</label>
+                  <input id="ch-${i}" type="number" class="field-input" style="width:64px; min-height:34px;" value="${v}" oninput="updateLab11Chair(${i}, this.value)">
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+        traceRows = [
+          [`1`, `10 өдрийн өгөгдөл унших`, `${st.chairs.join(', ')}`],
+          [`2`, `Нийлбэр (SUM) олох`, `${sum} сандал`],
+          [`3`, `Дундаж (AVERAGE = SUM / 10)`, `${avg} сандал/өдөр`],
+          [`4`, `Хамгийн их / бага өдөр`, `Их: ${maxC}, Бага: ${minC}`]
+        ];
+        summaryText = `Нийт: ${sum} сандал · Өдрийн дундаж: ${avg}`;
+      } else {
+        const total = st.price * st.qty;
+        const hasDisc = total > 50000;
+        const disc = hasDisc ? Math.round(total * 0.1) : 0;
+        const pay = total - disc;
+        inputsHtml = `
+          <div class="field-group">
+            <label class="field-label" for="l11-p">Нэгж үнэ (₮)</label>
+            <input id="l11-p" type="number" class="field-input" style="width:120px;" value="${st.price}" oninput="updateLab11Param('price', this.value)">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="l11-q">Тоо хэмжээ</label>
+            <input id="l11-q" type="number" class="field-input" style="width:90px;" value="${st.qty}" oninput="updateLab11Param('qty', this.value)">
+          </div>
+        `;
+        traceRows = [
+          [`1`, `Нийт үнэ: T = Үнэ * Тоо`, `${total.toLocaleString()}₮`],
+          [`2`, `Нөхцөл: T > 50,000 эсэх?`, `${hasDisc ? 'Тийм (10% хямдарна)' : 'Үгүй (хямдралгүй)'}`],
+          [`3`, `Хасагдах дүн`, `${disc.toLocaleString()}₮`],
+          [`4`, `Төлөх эцсийн дүн`, `${pay.toLocaleString()}₮`]
+        ];
+        summaryText = `Төлөх дүн: ${pay.toLocaleString()}₮`;
+      }
+
+      lab.innerHTML = `
+        <div class="lab-toolbar">
+          <div class="field-group">
+            <label class="field-label" for="lab11-sc">Алгоритм бодлого</label>
+            <select id="lab11-sc" class="field-select" onchange="setLab11Scenario(this.value)">
+              <option value="rect" ${st.scenario === 'rect' ? 'selected' : ''}>1. Тэгш өнцөгт (Талбай, Периметр)</option>
+              <option value="pyth" ${st.scenario === 'pyth' ? 'selected' : ''}>2. Пифагорын теорем</option>
+              <option value="chairs" ${st.scenario === 'chairs' ? 'selected' : ''}>3. 10 хоногийн сандал үйлдвэрлэл</option>
+              <option value="discount" ${st.scenario === 'discount' ? 'selected' : ''}>4. Худалдан авалтын хөнгөлөлт (50,000₮+)</option>
+            </select>
+          </div>
+          ${inputsHtml}
+        </div>
+
+        <div class="inline-msg">${summaryText}</div>
+
+        <div>
+          <div class="kpi-name" style="margin-bottom:var(--space-xs);">АЛГОРИТМЫН УТГЫН ХҮСНЭГТ (TRACE TABLE)</div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Алхам</th>
+                <th>Үйлдлийн дараалал</th>
+                <th class="num">Хувьсагчийн утга</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${traceRows.map(function(r) {
+                return `<tr><td>${r[0]}</td><td>${r[1]}</td><td class="num">${r[2]}</td></tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    // --- LAB 12: 3-COLUMN BROCHURE BUILDER ---
+    function setLab12Prop(key, val) {
+      appState.lab12[key] = key === 'cols' || key === 'gapMm' ? Number(val) : val;
+      renderInteractiveLab();
+      scheduleSave();
+    }
+
+    function updateLab12Panel(pKey, val) {
+      appState.lab12.panels[pKey] = val;
+      scheduleSave();
+    }
+
+    function exportBrochureDraft() {
+      const p = appState.lab12.panels;
+      const txt = [
+        `НУГАЛМАЛ ТАНИЛЦУУЛГЫН ЭХ (Чиглэл: ${appState.lab12.orientation}, Багана: ${appState.lab12.cols})`,
+        `--- ХОЙД/ГАДНА ТАЛ (5 - 6 - 1) ---`,
+        `[5. Дотор эвхээс]\n${p.p5}`,
+        `[6. Ар тал]\n${p.p6}`,
+        `[1. Нүүр хуудас]\n${p.p1}`,
+        `--- ДОТОР ТАЛ (2 - 3 - 4) ---`,
+        `[2. Дотор зүүн]\n${p.p2}`,
+        `[3. Дотор гол]\n${p.p3}`,
+        `[4. Дотор баруун]\n${p.p4}`
+      ].join('\n\n');
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+        window.notebookAppApi.triggerFileDownload({
+          content: txt,
+          contentType: 'text/plain',
+          encoding: 'UTF-8',
+          filename: 'nugalmal_taniltsuulga.txt'
+        });
+      }
+    }
+
+    function renderLab12(lab) {
+      const st = appState.lab12;
+      const isOuter = st.side === 'outer';
+      const panelDefs = isOuter
+        ? [
+            { key: 'p5', badge: `5 · Зүүн (Дотор эвхээс)` },
+            { key: 'p6', badge: `6 · Гол (Ар тал)` },
+            { key: 'p1', badge: `1 · Баруун (НҮҮР ХУУДАС)` }
+          ]
+        : [
+            { key: 'p2', badge: `2 · Дотор зүүн` },
+            { key: 'p3', badge: `3 · Дотор гол` },
+            { key: 'p4', badge: `4 · Дотор баруун` }
+          ];
+
+      const visiblePanels = panelDefs.slice(0, st.cols);
+
+      lab.innerHTML = `
+        <div class="lab-toolbar">
+          <div class="field-group">
+            <label class="field-label" for="l12-side">Харагдах тал</label>
+            <select id="l12-side" class="field-select" onchange="setLab12Prop('side', this.value)">
+              <option value="outer" ${isOuter ? 'selected' : ''}>Гадна тал (5 - 6 - 1)</option>
+              <option value="inner" ${!isOuter ? 'selected' : ''}>Дотор тал (2 - 3 - 4)</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="l12-orient">Цаасны чиглэл</label>
+            <select id="l12-orient" class="field-select" onchange="setLab12Prop('orientation', this.value)">
+              <option value="landscape" ${st.orientation === 'landscape' ? 'selected' : ''}>Хэвтээ (Landscape)</option>
+              <option value="portrait" ${st.orientation === 'portrait' ? 'selected' : ''}>Босоо (Portrait)</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="l12-cols">Баганын тоо</label>
+            <select id="l12-cols" class="field-select" onchange="setLab12Prop('cols', this.value)">
+              <option value="3" ${st.cols === 3 ? 'selected' : ''}>3 багана</option>
+              <option value="2" ${st.cols === 2 ? 'selected' : ''}>2 багана</option>
+              <option value="1" ${st.cols === 1 ? 'selected' : ''}>1 багана</option>
+            </select>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" onclick="exportBrochureDraft()">Эхийг татах (.txt)</button>
+        </div>
+
+        <div style="font-size:0.8125rem; color:var(--on-surface-variant);">
+          Одоогийн тохиргоо: <strong>${st.orientation === 'landscape' ? 'Хэвтээ цаас (зөв)' : 'Босоо цаас (шалгаарай)'}</strong> · <strong>${st.cols} багана</strong> · Тасархай шугам нь цаас нугалах зааг.
+        </div>
+
+        <div class="brochure-sheet cols-${st.cols}" style="${st.orientation === 'portrait' ? 'max-width:440px;' : ''}">
+          ${visiblePanels.map(function(pd) {
+            return `
+              <div class="brochure-panel">
+                <span class="brochure-panel-badge">${pd.badge}</span>
+                <label class="field-label" for="bp-${pd.key}" style="font-size:0.75rem;">Агуулга бичих:</label>
+                <textarea id="bp-${pd.key}" class="field-textarea" style="min-height:175px; font-size:0.8125rem;" oninput="updateLab12Panel('${pd.key}', this.value)">${st.panels[pd.key] || ''}</textarea>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    // --- LAB 13: WORD STYLES & TEMPLATE STUDIO ---
+    function setBlockStyle(bIdx, styleName) {
+      appState.lab13.blocks[bIdx].style = styleName;
+      renderInteractiveLab();
+      scheduleSave();
+    }
+
+    function updateBlockText(bIdx, txt) {
+      appState.lab13.blocks[bIdx].text = txt;
+      scheduleSave();
+    }
+
+    function setLab13Prop(key, val) {
+      appState.lab13[key] = val;
+      renderInteractiveLab();
+      scheduleSave();
+    }
+
+    function saveTemplateAction() {
+      const st = appState.lab13;
+      const ext = st.saveType === 'dotx' ? '.dotx' : '.docx';
+      const entry = `${st.fileName || 'zagvar'}${ext}`;
+      if (!st.savedTemplates.includes(entry)) st.savedTemplates.push(entry);
+      renderInteractiveLab();
+      scheduleSave();
+    }
+
+    function renderLab13(lab) {
+      const st = appState.lab13;
+      const presetColor = st.preset === 'academic' ? 'var(--tertiary)' : (st.preset === 'bold' ? 'var(--primary)' : 'var(--positive)');
+      const lineH = st.spacing === '1.5' ? '1.6' : '1.25';
+
+      lab.innerHTML = `
+        <div class="lab-toolbar">
+          <div class="field-group">
+            <label class="field-label" for="l13-preset">Change Style багц</label>
+            <select id="l13-preset" class="field-select" onchange="setLab13Prop('preset', this.value)">
+              <option value="academic" ${st.preset === 'academic' ? 'selected' : ''}>Академик цэнхэр</option>
+              <option value="bold" ${st.preset === 'bold' ? 'selected' : ''}>Сонгодог хар</option>
+              <option value="green" ${st.preset === 'green' ? 'selected' : ''}>Экологийн ногоон</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="l13-sp">Мөр хоорондын зай</label>
+            <select id="l13-sp" class="field-select" onchange="setLab13Prop('spacing', this.value)">
+              <option value="1.15" ${st.spacing === '1.15' ? 'selected' : ''}>1.15 (Нягт)</option>
+              <option value="1.5" ${st.spacing === '1.5' ? 'selected' : ''}>1.5 (Уншигдахуйц)</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="l13-fn">Файлын нэр</label>
+            <input id="l13-fn" type="text" class="field-input" style="width:155px;" value="${st.fileName}" oninput="setLab13Prop('fileName', this.value)">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="l13-type">Save as type</label>
+            <select id="l13-type" class="field-select" onchange="setLab13Prop('saveType', this.value)">
+              <option value="dotx" ${st.saveType === 'dotx' ? 'selected' : ''}>Word Template (.dotx)</option>
+              <option value="docx" ${st.saveType === 'docx' ? 'selected' : ''}>Word Document (.docx)</option>
+            </select>
+          </div>
+          <button type="button" class="btn btn-primary" onclick="saveTemplateAction()">Загвар хадгалах</button>
+        </div>
+
+        <div style="display:grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap:var(--space-md);">
+          <div style="display:flex; flex-direction:column; gap:var(--space-sm);">
+            <div class="kpi-name">ДОГОЛ МӨР БҮРТ STYLE ОНООХ</div>
+            ${st.blocks.map(function(blk, idx) {
+              return `
+                <div style="border:var(--border-medium); padding:var(--space-sm); background:var(--surface-container-low); display:flex; flex-direction:column; gap:var(--space-xs);">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-xs);">
+                    <label class="field-label" for="blk-sel-${idx}">Мөр ${idx + 1}:</label>
+                    <select id="blk-sel-${idx}" class="field-select" style="min-height:34px;" onchange="setBlockStyle(${idx}, this.value)">
+                      <option value="h1" ${blk.style === 'h1' ? 'selected' : ''}>Heading 1</option>
+                      <option value="h2" ${blk.style === 'h2' ? 'selected' : ''}>Heading 2</option>
+                      <option value="normal" ${blk.style === 'normal' ? 'selected' : ''}>Normal</option>
+                      <option value="quote" ${blk.style === 'quote' ? 'selected' : ''}>Quote (Ишлэл)</option>
+                    </select>
+                  </div>
+                  <div class="field-group">
+                    <label class="field-label" for="blk-txt-${idx}" style="font-size:0.75rem;">Бичвэр:</label>
+                    <input id="blk-txt-${idx}" type="text" class="field-input" style="min-height:34px; font-size:0.8125rem;" value="${blk.text}" oninput="updateBlockText(${idx}, this.value)">
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="doc-preview" style="line-height:${lineH};">
+            <div class="kpi-name">БАРИМТЫН УРЬДЧИЛАН ХАРАЛТ</div>
+            ${st.blocks.map(function(blk) {
+              if (blk.style === 'h1') {
+                return `<div style="font-size:1.35rem; font-weight:800; color:${presetColor}; border-bottom:2px solid ${presetColor}; padding-bottom:4px;">${blk.text}</div>`;
+              } else if (blk.style === 'h2') {
+                return `<div style="font-size:1.05rem; font-weight:700; color:${presetColor}; margin-top:4px;">${blk.text}</div>`;
+              } else if (blk.style === 'quote') {
+                return `<div style="border-left:4px solid ${presetColor}; padding-left:10px; font-style:italic; color:var(--on-surface-variant);">${blk.text}</div>`;
+              }
+              return `<div style="font-size:0.9rem; color:var(--on-surface);">${blk.text}</div>`;
+            }).join('')}
+            ${st.savedTemplates.length > 0 ? `
+              <div class="feedback-panel is-good" style="margin-top:auto;">
+                Хадгалсан файлууд: <strong>${st.savedTemplates.join(', ')}</strong>
+              </div>
+            ` : ``}
+          </div>
+        </div>
+      `;
+    }
+
+    // --- LAB 14: COVER PAGE, WATERMARK, BORDER, SMARTART DESIGNER ---
+    function setLab14Prop(key, val) {
+      appState.lab14[key] = val;
+      renderInteractiveLab();
+      scheduleSave();
+    }
+
+    function toggleLab14Bool(key) {
+      appState.lab14[key] = !appState.lab14[key];
+      renderInteractiveLab();
+      scheduleSave();
+    }
+
+    function renderLab14(lab) {
+      const st = appState.lab14;
+      const bgToken = st.pageBg === 'cream' ? 'var(--background)' : (st.pageBg === 'blue' ? 'var(--surface-container-low)' : 'var(--surface-paper)');
+      const borderCss = st.borderStyle === 'none'
+        ? '1px solid var(--outline-variant)'
+        : (st.borderStyle === 'double' ? '6px double var(--outline)' : '3px solid var(--outline)');
+
+      lab.innerHTML = `
+        <div class="lab-toolbar">
+          <div class="field-group">
+            <label class="field-label" for="l14-cover">Cover Page загвар</label>
+            <select id="l14-cover" class="field-select" onchange="setLab14Prop('coverStyle', this.value)">
+              <option value="band" ${st.coverStyle === 'band' ? 'selected' : ''}>Орчин үеийн тууз</option>
+              <option value="frame" ${st.coverStyle === 'frame' ? 'selected' : ''}>Сонгодог хүрээ</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="l14-border">Page Border</label>
+            <select id="l14-border" class="field-select" onchange="setLab14Prop('borderStyle', this.value)">
+              <option value="double" ${st.borderStyle === 'double' ? 'selected' : ''}>Давхар хүрээ</option>
+              <option value="solid" ${st.borderStyle === 'solid' ? 'selected' : ''}>Энгийн шулуун</option>
+              <option value="none" ${st.borderStyle === 'none' ? 'selected' : ''}>Хүрээгүй</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="l14-bg">Page Color</label>
+            <select id="l14-bg" class="field-select" onchange="setLab14Prop('pageBg', this.value)">
+              <option value="paper" ${st.pageBg === 'paper' ? 'selected' : ''}>Цагаан</option>
+              <option value="cream" ${st.pageBg === 'cream' ? 'selected' : ''}>Цайвар шаргал</option>
+              <option value="blue" ${st.pageBg === 'blue' ? 'selected' : ''}>Зөөлөн саарал</option>
+            </select>
+          </div>
+          <button type="button" class="btn btn-sm ${st.showSmartArt ? 'btn-primary' : ''}" onclick="toggleLab14Bool('showSmartArt')">
+            SmartArt: ${st.showSmartArt ? 'Харагдах' : 'Нуусан'}
+          </button>
+        </div>
+
+        <div style="display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1.3fr); gap:var(--space-md);">
+          <div style="display:flex; flex-direction:column; gap:var(--space-sm);">
+            <div class="field-group">
+              <label class="field-label" for="l14-title">Баримтын гарчиг (Cover Title)</label>
+              <input id="l14-title" type="text" class="field-input" value="${st.title}" oninput="setLab14Prop('title', this.value)">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="l14-auth">Зохиогч / Анги</label>
+              <input id="l14-auth" type="text" class="field-input" value="${st.author}" oninput="setLab14Prop('author', this.value)">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="l14-wm">Watermark (Усан тэмдэг)</label>
+              <input id="l14-wm" type="text" class="field-input" value="${st.watermark}" oninput="setLab14Prop('watermark', this.value)">
+            </div>
+            <label class="checklist-item">
+              <input type="checkbox" ${st.wmSemi ? 'checked' : ''} onchange="toggleLab14Bool('wmSemi')">
+              <span style="font-size:0.875rem;">Хагас тунгалаг (Semitransparent) болгох</span>
+            </label>
+          </div>
+
+          <div class="doc-preview" style="background:${bgToken}; border:${borderCss};">
+            <div class="doc-watermark" style="opacity:${st.wmSemi ? '0.35' : '0.85'};">${st.watermark}</div>
+            ${st.coverStyle === 'band' ? `
+              <div style="background:var(--tertiary); color:var(--on-tertiary); padding:var(--space-md); border:var(--border-medium); position:relative;">
+                <div style="font-size:0.75rem; font-weight:700;">ХАВТАСНЫ ХУУДАС · COVER PAGE</div>
+                <div style="font-size:1.35rem; font-weight:800; margin-top:4px;">${st.title}</div>
+              </div>
+            ` : `
+              <div style="border-bottom:4px solid var(--primary); padding-bottom:var(--space-sm); position:relative;">
+                <div style="font-size:0.75rem; font-weight:700; color:var(--on-surface-variant);">ХАВТАСНЫ ХУУДАС</div>
+                <div style="font-size:1.35rem; font-weight:800; margin-top:4px;">${st.title}</div>
+              </div>
+            `}
+            <div style="font-size:0.875rem; font-weight:600; position:relative;">Зохиогч: ${st.author}</div>
+
+            ${st.showSmartArt ? `
+              <div style="margin-top:var(--space-sm); border:var(--border-medium); padding:var(--space-sm); background:var(--surface-container-low); position:relative;">
+                <div style="font-size:0.75rem; font-weight:800; margin-bottom:6px;">SMARTART: Агаарын бохирдлыг бууруулах арга зам</div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; font-size:0.75rem;">
+                  <div style="background:var(--primary-container); padding:6px; border:1px solid var(--outline); font-weight:700;">Гэр хорооллыг дахин төлөвлөх</div>
+                  <div style="background:var(--surface-paper); padding:6px; border:1px solid var(--outline); font-weight:700;">Хууль эрх зүйн зохицуулалт</div>
+                  <div style="background:var(--surface-paper); padding:6px; border:1px solid var(--outline); font-weight:700;">Нарны эрчим хүч ашиглах</div>
+                  <div style="background:var(--positive-container); padding:6px; border:1px solid var(--outline); font-weight:700;">Утаагүй зуух хэрэглэх</div>
+                </div>
+              </div>
+            ` : ``}
+          </div>
+        </div>
+      `;
+    }
+
+    // --- LAB 15: EQUATION COMPOSER (KaTeX) ---
+    const EQ_TARGETS = [
+      { tier: `I Суурь`, label: `Тойргийн талбай`, latex: `S = \\pi r^{2}` },
+      { tier: `II Дундаж`, label: `Пифагорын шийд`, latex: `c = \\sqrt{a^{2}+b^{2}}` },
+      { tier: `III Ахисан`, label: `Квадрат тэгшитгэлийн шийд`, latex: `x = \\frac{-b \\pm \\sqrt{b^{2}-4ac}}{2a}` },
+      { tier: `IV Гүнзгий`, label: `Арифметик дундаж`, latex: `\\bar{x} = \\frac{1}{n}\\sum_{i=1}^{n} x_{i}` }
+    ];
+
+    function setEqTarget(idx) {
+      appState.lab15.targetIdx = Number(idx);
+      renderEqPreviewOnly();
+      scheduleSave();
+    }
+
+    function insertEqSnippet(snippet) {
+      const inp = document.getElementById('l15-latex');
+      if (!inp) return;
+      const start = inp.selectionStart !== null ? inp.selectionStart : inp.value.length;
+      const end = inp.selectionEnd !== null ? inp.selectionEnd : inp.value.length;
+      const next = inp.value.slice(0, start) + snippet + inp.value.slice(end);
+      appState.lab15.latex = next;
+      inp.value = next;
+      inp.focus();
+      renderEqPreviewOnly();
+      scheduleSave();
+    }
+
+    function clearEqLatex() {
+      const inp = document.getElementById('l15-latex');
+      appState.lab15.latex = '';
+      if (inp) {
+        inp.value = '';
+        inp.focus();
+      }
+      renderEqPreviewOnly();
+      scheduleSave();
+    }
+
+    function updateEqLatex(val) {
+      appState.lab15.latex = val;
+      renderEqPreviewOnly();
+      scheduleSave();
+    }
+
+    function loadTargetToEditor() {
+      const t = EQ_TARGETS[appState.lab15.targetIdx] || EQ_TARGETS[0];
+      appState.lab15.latex = t.latex;
+      const inp = document.getElementById('l15-latex');
+      if (inp) inp.value = t.latex;
+      renderEqPreviewOnly();
+      scheduleSave();
+    }
+
+    function renderEqPreviewOnly() {
+      const out = document.getElementById('eq-live-render');
+      const status = document.getElementById('eq-match-status');
+      const targetOut = document.getElementById('eq-target-render');
+      const t = EQ_TARGETS[appState.lab15.targetIdx] || EQ_TARGETS[0];
+
+      if (out && window.katex) {
+        try {
+          window.katex.render(appState.lab15.latex || '\\text{Томьёо бичнэ үү}', out, { throwOnError: false, displayMode: true });
+        } catch (e) {
+          out.textContent = appState.lab15.latex;
+        }
+      }
+      if (targetOut && window.katex) {
+        try {
+          window.katex.render(t.latex, targetOut, { throwOnError: false, displayMode: false });
+        } catch (e) {
+          targetOut.textContent = t.latex;
+        }
+      }
+      if (status) {
+        const normUser = (appState.lab15.latex || '').replace(/\s+/g, '');
+        const normTarget = t.latex.replace(/\s+/g, '');
+        if (normUser === normTarget) {
+          status.className = 'feedback-panel is-good';
+          status.textContent = `Амжилттай! Таны угсарсан томьёо "${t.label}" зорилттой 100% таарлаа.`;
+        } else {
+          status.className = 'feedback-panel';
+          status.textContent = `Зорилтот томьёотой тулгаж шалгана уу (товчлуурууд эсвэл гараар засвар хийж болно).`;
+        }
+      }
+    }
+
+    function renderLab15() {
+      const st = appState.lab15;
+      const snippets = [
+        { label: `Бутархай a/b`, code: `\\frac{a}{b}` },
+        { label: `Зэрэг x²`, code: `^{2}` },
+        { label: `Индекс xᵢ`, code: `_{i}` },
+        { label: `Язгуур √`, code: `\\sqrt{}` },
+        { label: `Нийлбэр Σ`, code: `\\sum_{i=1}^{n}` },
+        { label: `±`, code: `\\pm ` },
+        { label: `π`, code: `\\pi ` },
+        { label: `x̄`, code: `\\bar{x}` }
+      ];
+
+      const sel = document.getElementById('l15-target');
+      const keypad = document.getElementById('eq-keypad-host');
+      const inp = document.getElementById('l15-latex');
+
+      if (sel) {
+        sel.innerHTML = EQ_TARGETS.map(function(t, i) {
+          return `<option value="${i}" ${st.targetIdx === i ? 'selected' : ''}>${t.tier}: ${t.label}</option>`;
+        }).join('');
+      }
+      if (keypad) {
+        keypad.innerHTML = snippets.map(function(s) {
+          return `<button type="button" class="btn btn-sm" onclick="insertEqSnippet('${s.code.replace(/\\/g, '\\\\')}')">${s.label}</button>`;
+        }).join('') + `<button type="button" class="btn btn-sm" onclick="clearEqLatex()">Цэвэрлэх</button>`;
+      }
+      if (inp && inp.value !== st.latex) {
+        inp.value = st.latex;
+      }
+
+      renderEqPreviewOnly();
+    }
+
+    // --- LAB 16: GEOMETRIC SHAPE PAINT STUDIO (CANVAS + PNG EXPORT) ---
+    let isDrawing = false;
+    let drawStart = { x: 0, y: 0 };
+    let freePoints = [];
+
+    function getPaintPalette() {
+      const cs = getComputedStyle(document.documentElement);
+      const readToken = function(name) { return cs.getPropertyValue(name).trim(); };
+      return {
+        ink: readToken('--paint-ink'),
+        blue: readToken('--paint-blue'),
+        red: readToken('--paint-red'),
+        yellow: readToken('--paint-yellow'),
+        green: readToken('--paint-green'),
+        brown: readToken('--paint-brown'),
+        sky: readToken('--paint-sky'),
+        paper: readToken('--paint-paper')
+      };
+    }
+
+    function setLab16Tool(t) {
+      appState.lab16.tool = t;
+      renderInteractiveLab();
+      scheduleSave();
+    }
+
+    function setLab16Color(c) {
+      appState.lab16.colorKey = c;
+      renderInteractiveLab();
+      scheduleSave();
+    }
+
+    function toggleLab16Fill() {
+      appState.lab16.fillShapes = !appState.lab16.fillShapes;
+      renderInteractiveLab();
+      scheduleSave();
+    }
+
+    function undoLab16() {
+      if (appState.lab16.shapes.length > 0) {
+        appState.lab16.shapes.pop();
+        redrawPaintCanvas();
+        scheduleSave();
+      }
+    }
+
+    function clearLab16() {
+      appState.lab16.shapes = [];
+      redrawPaintCanvas();
+      scheduleSave();
+    }
+
+    function loadSampleScene16(kind) {
+      if (kind === 'house') {
+        appState.lab16.shapes = [
+          { tool: 'circle', x1: 470, y1: 55, x2: 515, y2: 100, colorKey: 'yellow', fill: true },
+          { tool: 'rect', x1: 140, y1: 150, x2: 340, y2: 280, colorKey: 'sky', fill: true },
+          { tool: 'tri', x1: 120, y1: 150, x2: 360, y2: 65, colorKey: 'red', fill: true },
+          { tool: 'rect', x1: 215, y1: 205, x2: 265, y2: 280, colorKey: 'brown', fill: true },
+          { tool: 'rect', x1: 160, y1: 175, x2: 195, y2: 210, colorKey: 'yellow', fill: true },
+          { tool: 'line', x1: 30, y1: 280, x2: 550, y2: 280, colorKey: 'green', fill: false }
+        ];
+      } else if (kind === 'car') {
+        appState.lab16.shapes = [
+          { tool: 'rect', x1: 120, y1: 160, x2: 420, y2: 225, colorKey: 'blue', fill: true },
+          { tool: 'rect', x1: 185, y1: 105, x2: 350, y2: 160, colorKey: 'sky', fill: true },
+          { tool: 'circle', x1: 155, y1: 200, x2: 215, y2: 260, colorKey: 'ink', fill: true },
+          { tool: 'circle', x1: 325, y1: 200, x2: 385, y2: 260, colorKey: 'ink', fill: true },
+          { tool: 'circle', x1: 405, y1: 172, x2: 422, y2: 190, colorKey: 'yellow', fill: true },
+          { tool: 'line', x1: 20, y1: 262, x2: 560, y2: 262, colorKey: 'ink', fill: false }
+        ];
+      } else {
+        // Mongol Ger
+        appState.lab16.shapes = [
+          { tool: 'tri', x1: 20, y1: 240, x2: 210, y2: 95, colorKey: 'sky', fill: true },
+          { tool: 'tri', x1: 350, y1: 240, x2: 560, y2: 110, colorKey: 'sky', fill: true },
+          { tool: 'circle', x1: 465, y1: 40, x2: 510, y2: 85, colorKey: 'yellow', fill: true },
+          { tool: 'rect', x1: 190, y1: 180, x2: 370, y2: 260, colorKey: 'paper', fill: true },
+          { tool: 'tri', x1: 175, y1: 180, x2: 385, y2: 120, colorKey: 'paper', fill: true },
+          { tool: 'rect', x1: 262, y1: 200, x2: 298, y2: 260, colorKey: 'red', fill: true },
+          { tool: 'line', x1: 15, y1: 260, x2: 565, y2: 260, colorKey: 'green', fill: false }
+        ];
+      }
+      redrawPaintCanvas();
+      scheduleSave();
+    }
+
+    function exportPng16() {
+      const canvas = document.getElementById('paint-canvas');
+      if (!canvas) return;
+      const dataUrl = canvas.toDataURL('image/png');
+      const base64 = dataUrl.split(',')[1] || '';
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+        window.notebookAppApi.triggerFileDownload({
+          content: base64,
+          contentType: 'image/png',
+          encoding: 'base64',
+          filename: 'zurag_16_buteel.png'
+        });
+      }
+    }
+
+    function drawOneShape(ctx, s, pal, isEraser) {
+      const col = isEraser ? pal.paper : (pal[s.colorKey] || pal.ink);
+      ctx.strokeStyle = col;
+      ctx.fillStyle = col;
+      ctx.lineWidth = s.tool === 'brush' ? 5 : 3;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      if (s.tool === 'rect') {
+        const rx = Math.min(s.x1, s.x2);
+        const ry = Math.min(s.y1, s.y2);
+        const rw = Math.abs(s.x2 - s.x1);
+        const rh = Math.abs(s.y2 - s.y1);
+        if (s.fill) {
+          ctx.fillRect(rx, ry, rw, rh);
+          ctx.strokeStyle = pal.ink;
+          ctx.strokeRect(rx, ry, rw, rh);
+        } else {
+          ctx.strokeRect(rx, ry, rw, rh);
+        }
+      } else if (s.tool === 'tri') {
+        const minX = Math.min(s.x1, s.x2);
+        const maxX = Math.max(s.x1, s.x2);
+        const baseY = Math.max(s.y1, s.y2);
+        const topY = Math.min(s.y1, s.y2);
+        const midX = (minX + maxX) / 2;
+        ctx.beginPath();
+        ctx.moveTo(midX, topY);
+        ctx.lineTo(maxX, baseY);
+        ctx.lineTo(minX, baseY);
+        ctx.closePath();
+        if (s.fill) {
+          ctx.fill();
+          ctx.strokeStyle = pal.ink;
+          ctx.stroke();
+        } else {
+          ctx.stroke();
+        }
+      } else if (s.tool === 'circle') {
+        const cx = (s.x1 + s.x2) / 2;
+        const cy = (s.y1 + s.y2) / 2;
+        const r = Math.max(4, Math.hypot(s.x2 - s.x1, s.y2 - s.y1) / 2);
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        if (s.fill) {
+          ctx.fill();
+          ctx.strokeStyle = pal.ink;
+          ctx.stroke();
+        } else {
+          ctx.stroke();
+        }
+      } else if (s.tool === 'line') {
+        ctx.beginPath();
+        ctx.moveTo(s.x1, s.y1);
+        ctx.lineTo(s.x2, s.y2);
+        ctx.stroke();
+      } else if ((s.tool === 'brush' || s.tool === 'eraser') && s.points && s.points.length > 0) {
+        ctx.strokeStyle = s.tool === 'eraser' ? pal.paper : col;
+        ctx.lineWidth = s.tool === 'eraser' ? 16 : 4;
+        ctx.beginPath();
+        ctx.moveTo(s.points[0].x, s.points[0].y);
+        for (let i = 1; i < s.points.length; i++) {
+          ctx.lineTo(s.points[i].x, s.points[i].y);
+        }
+        ctx.stroke();
+      }
+    }
+
+    function redrawPaintCanvas(previewShape) {
+      const canvas = document.getElementById('paint-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      const pal = getPaintPalette();
+
+      ctx.fillStyle = pal.paper;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      appState.lab16.shapes.forEach(function(s) {
+        drawOneShape(ctx, s, pal, s.tool === 'eraser');
+      });
+      if (previewShape) {
+        drawOneShape(ctx, previewShape, pal, previewShape.tool === 'eraser');
+      }
+    }
+
+    function bindCanvasEvents() {
+      const canvas = document.getElementById('paint-canvas');
+      if (!canvas) return;
+      canvas.width = canvas.offsetWidth || 600;
+      canvas.height = 320;
+      redrawPaintCanvas();
+
+      function getPos(evt) {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+        const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+        return {
+          x: (clientX - rect.left) * (canvas.width / rect.width),
+          y: (clientY - rect.top) * (canvas.height / rect.height)
+        };
+      }
+
+      canvas.onpointerdown = function(evt) {
+        isDrawing = true;
+        drawStart = getPos(evt);
+        freePoints = [{ x: drawStart.x, y: drawStart.y }];
+      };
+
+      canvas.onpointermove = function(evt) {
+        if (!isDrawing) return;
+        const cur = getPos(evt);
+        const tool = appState.lab16.tool;
+        if (tool === 'brush' || tool === 'eraser') {
+          freePoints.push({ x: cur.x, y: cur.y });
+          redrawPaintCanvas({ tool: tool, colorKey: appState.lab16.colorKey, points: freePoints });
+        } else {
+          redrawPaintCanvas({
+            tool: tool,
+            x1: drawStart.x,
+            y1: drawStart.y,
+            x2: cur.x,
+            y2: cur.y,
+            colorKey: appState.lab16.colorKey,
+            fill: appState.lab16.fillShapes
+          });
+        }
+      };
+
+      canvas.onpointerup = function(evt) {
+        if (!isDrawing) return;
+        isDrawing = false;
+        const cur = getPos(evt);
+        const tool = appState.lab16.tool;
+        if (tool === 'brush' || tool === 'eraser') {
+          appState.lab16.shapes.push({
+            tool: tool,
+            colorKey: appState.lab16.colorKey,
+            points: freePoints.slice()
+          });
+        } else {
+          appState.lab16.shapes.push({
+            tool: tool,
+            x1: Math.round(drawStart.x),
+            y1: Math.round(drawStart.y),
+            x2: Math.round(cur.x),
+            y2: Math.round(cur.y),
+            colorKey: appState.lab16.colorKey,
+            fill: appState.lab16.fillShapes
+          });
+        }
+        redrawPaintCanvas();
+        scheduleSave();
+      };
+    }
+
+    function renderLab16() {
+      const st = appState.lab16;
+      const tools = [
+        { id: 'rect', label: `Тэгш өнцөгт` },
+        { id: 'tri', label: `Гурвалжин` },
+        { id: 'circle', label: `Дугуй` },
+        { id: 'line', label: `Шулуун` },
+        { id: 'brush', label: `Бийр` },
+        { id: 'eraser', label: `Баллуур` }
+      ];
+      const colors = [
+        { key: 'ink', varName: '--paint-ink', label: `Хар` },
+        { key: 'blue', varName: '--paint-blue', label: `Цэнхэр` },
+        { key: 'red', varName: '--paint-red', label: `Улаан` },
+        { key: 'yellow', varName: '--paint-yellow', label: `Шар` },
+        { key: 'green', varName: '--paint-green', label: `Ногоон` },
+        { key: 'brown', varName: '--paint-brown', label: `Хүрэн` },
+        { key: 'sky', varName: '--paint-sky', label: `Тэнгэрийн цэнхэр` },
+        { key: 'paper', varName: '--paint-paper', label: `Цагаан` }
+      ];
+
+      const tb = document.getElementById('lab16-toolbar-host');
+      const pal = document.getElementById('lab16-palette-host');
+
+      if (tb) {
+        tb.innerHTML = `
+          <div style="display:flex; flex-wrap:wrap; gap:var(--space-xs);">
+            ${tools.map(function(t) {
+              return `<button type="button" class="btn btn-sm ${st.tool === t.id ? 'btn-primary' : ''}" onclick="setLab16Tool('${t.id}')">${t.label}</button>`;
+            }).join('')}
+          </div>
+          <button type="button" class="btn btn-sm ${st.fillShapes ? 'btn-blue' : ''}" onclick="toggleLab16Fill()">
+            Дүүргэлт: ${st.fillShapes ? 'Тийм' : 'Хүрээ'}
+          </button>
+          <button type="button" class="btn btn-sm" onclick="undoLab16()">Буцах</button>
+          <button type="button" class="btn btn-sm" onclick="clearLab16()">Цэвэрлэх</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="exportPng16()">PNG татах</button>
+        `;
+      }
+
+      if (pal) {
+        pal.innerHTML = `
+          <div style="display:flex; align-items:center; gap:var(--space-xs); flex-wrap:wrap;">
+            <span class="field-label" style="margin-right:4px;">Өнгө:</span>
+            ${colors.map(function(c) {
+              return `<button type="button" class="swatch-btn ${st.colorKey === c.key ? 'is-active' : ''}" style="background:var(${c.varName});" title="${c.label}" aria-label="${c.label}" onclick="setLab16Color('${c.key}')"></button>`;
+            }).join('')}
+          </div>
+
+          <div style="display:flex; gap:var(--space-xs); flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm" onclick="loadSampleScene16('house')">Загвар: Байшин</button>
+            <button type="button" class="btn btn-sm" onclick="loadSampleScene16('ger')">Загвар: Монгол гэр</button>
+            <button type="button" class="btn btn-sm" onclick="loadSampleScene16('car')">Загвар: Машин</button>
+          </div>
+        `;
+      }
+
+      requestAnimationFrame(bindCanvasEvents);
+    }
+
+    // =========================================================================
+    // MASTER RENDER & INIT
+    // =========================================================================
+    function renderAll() {
+      renderLessonNav();
+      renderLessonBanner();
+      renderTiers();
+      renderTheory();
+      renderPracticeIntro();
+      renderInteractiveLab();
+      renderSelfAssessment();
+      updateKpis();
+      renderTimer();
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    async function initApp() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === 'object') {
+            appState = Object.assign({}, appState, saved);
+            if (saved.lab10) appState.lab10 = Object.assign({}, appState.lab10, saved.lab10);
+            if (saved.lab11) appState.lab11 = Object.assign({}, appState.lab11, saved.lab11);
+            if (saved.lab12) {
+              appState.lab12 = Object.assign({}, appState.lab12, saved.lab12);
+              if (saved.lab12.panels) appState.lab12.panels = Object.assign({}, appState.lab12.panels, saved.lab12.panels);
+            }
+            if (saved.lab13) appState.lab13 = Object.assign({}, appState.lab13, saved.lab13);
+            if (saved.lab14) appState.lab14 = Object.assign({}, appState.lab14, saved.lab14);
+            if (saved.lab15) appState.lab15 = Object.assign({}, appState.lab15, saved.lab15);
+            if (saved.lab16) appState.lab16 = Object.assign({}, appState.lab16, saved.lab16);
+          }
+        }
+      } catch (err) {
+        // Fallback to default state cleanly
+      }
+
+      renderAll();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
